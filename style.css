@@ -753,7 +753,7 @@ section { padding: 96px 0; }
 
 .blog-hero p { margin: 0; max-width: 620px; color: var(--muted); }
 
-.blog-hero .blog-note { margin-top: 20px; padding-left: 16px; border-left: 2px solid var(--accent); color: var(--text); font-family: var(--font-display); font-size: 1.1rem; font-style: italic; line-height: 1.6; }
+.blog-hero .blog-note, .section-head .blog-note { margin-top: 20px; padding-left: 16px; border-left: 2px solid var(--accent); color: var(--text); font-family: var(--font-display); font-size: 1.1rem; font-style: italic; line-height: 1.6; }
 
 .blog-list { padding: 0 0 96px; }
 

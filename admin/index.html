@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="admin.css?v=5">
     <link rel="stylesheet" href="hud.css?v=3">
     <link rel="stylesheet" href="space.css?v=3">
+    <link rel="stylesheet" href="writer.css?v=1">
     <script src="sync.js?v=1"></script>
     <script src="hud.js?v=2"></script>
     <script src="sfx.js?v=1"></script>
@@ -286,6 +287,7 @@
                         </div>
                         <div class="head-actions"><button type="button" class="btn primary" id="newPost">+ Yeni yazı</button></div>
                     </header>
+                    <div class="post-backups" id="postBackups"></div>
                     <div class="table-wrap"><table class="table" id="postTable"></table></div>
                 </div>
 
@@ -295,8 +297,10 @@
                             <button type="button" class="link-btn" data-back="blog">&larr; Yazılara dön</button>
                             <h1 id="postEditorTitle">Yeni yazı</h1>
                             <span class="status-pill" id="postStatus"></span>
+                            <span class="muted small" id="postSaveState" aria-live="polite"></span>
                         </div>
                         <div class="head-actions">
+                            <button type="button" class="btn" id="openWriter">Odak modu</button>
                             <button type="button" class="btn danger" id="deletePost">Sil</button>
                             <button type="button" class="btn" id="unpublishPost">Yayından kaldır</button>
                             <button type="button" class="btn" id="saveDraft">Taslak kaydet</button>
@@ -346,9 +350,12 @@
                                         <button type="button" data-md="quote">Alıntı</button>
                                         <button type="button" data-md="code">Kod</button>
                                         <label class="file-snippet">Görsel<input type="file" accept="image/*" id="mdImageUpload" hidden></label>
+                                        <button type="button" id="postFind" title="Ctrl+H">Bul ve değiştir</button>
                                     </div>
                                     <p class="note" id="htmlNote" hidden>Bu içerik bir dosyadan HTML olarak aktarıldı. Doğrudan HTML olarak düzenleyebilirsiniz. <button type="button" class="link-btn" id="toMarkdown">Boş Markdown'a dön</button></p>
-                                    <textarea name="body" class="input code" rows="22" placeholder="Markdown ile yazın. # Başlık, **kalın**, - liste, [bağlantı](https://...)"></textarea>
+                                    <div class="w-field">
+                                        <textarea name="body" class="input code" rows="22" placeholder="Markdown ile yazın. # Başlık, **kalın**, - liste, [bağlantı](https://...)"></textarea>
+                                    </div>
                                 </div>
 
                                 <div id="postFile" hidden>
@@ -522,6 +529,46 @@
         </main>
     </div>
 
+    <!-- Blog yazma ekranı (writer.js) -->
+    <div class="writer" id="writer" role="dialog" aria-label="Yazma ekranı" hidden>
+        <header class="w-bar">
+            <button type="button" class="w-back" id="wBack">&larr; Yazılar</button>
+            <span class="w-state" id="wState" aria-live="polite"></span>
+            <div class="seg" role="group" aria-label="Görünüm">
+                <button type="button" data-wtab="write" aria-pressed="true">Yaz</button>
+                <button type="button" data-wtab="preview" aria-pressed="false">Önizleme</button>
+                <button type="button" data-wtab="details" aria-pressed="false">Ayrıntılar</button>
+            </div>
+        </header>
+        <div class="w-write" id="wWrite">
+            <input class="w-title" id="wTitle" placeholder="Başlık" aria-label="Başlık" autocomplete="off" enterkeyhint="next">
+            <div class="w-field"><textarea class="w-body" id="wBody" placeholder="Anlatmaya başla..." aria-label="Yazı metni" autocapitalize="sentences" spellcheck="true"></textarea></div>
+            <p class="w-count" id="wCount"></p>
+        </div>
+        <iframe class="w-preview" id="wPreview" title="Yazı önizlemesi" hidden></iframe>
+        <div class="w-tools" id="wTools" role="toolbar" aria-label="Yazı araçları">
+            <button type="button" data-tool="undo" aria-label="Geri al">↶</button>
+            <button type="button" data-tool="redo" aria-label="Yinele">↷</button>
+            <button type="button" class="md" data-tool="bold" aria-label="Kalın"><b>K</b></button>
+            <button type="button" class="md" data-tool="italic" aria-label="İtalik"><i>İ</i></button>
+            <button type="button" class="md" data-tool="heading">Başlık</button>
+            <button type="button" class="md" data-tool="list">Liste</button>
+            <button type="button" class="md" data-tool="quote">Alıntı</button>
+            <button type="button" class="md" data-tool="link">Bağlantı</button>
+            <label class="md">Görsel<input type="file" accept="image/*" id="wImage" hidden></label>
+            <button type="button" data-tool="find">Bul</button>
+        </div>
+    </div>
+
+    <dialog class="hud-dialog choice-dialog" id="choiceDialog" aria-labelledby="choiceTitle">
+        <h2 id="choiceTitle"></h2>
+        <p id="choiceText"></p>
+        <div class="btn-row">
+            <button type="button" class="btn primary" data-choice="local"></button>
+            <button type="button" class="btn" data-choice="remote"></button>
+        </div>
+    </dialog>
+
     <div class="toast-stack" id="toasts" aria-live="polite"></div>
 
     <!-- ===== Arayüz ayarları ===== -->
@@ -613,7 +660,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js" integrity="sha384-+VfUPEb0PdtChMwmBcBmykRMDd+v6D/oFmB3rZM/puCMDYcIvF968OimRh4KQY9a" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js" integrity="sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y" crossorigin="anonymous" defer></script>
     <script src="../javascript/supabase-config.js?v=1"></script>
-    <script type="module" src="admin.js?v=8"></script>
+    <script type="module" src="admin.js?v=9"></script>
     <script src="space.js?v=4" defer></script>
     <script src="assistant.js?v=5" defer></script>
 </body>

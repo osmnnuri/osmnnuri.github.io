@@ -1,0 +1,82 @@
+/* Blog yazma ekranı. body'nin doğrudan çocuğudur: .win dönüşümleri position: fixed'i bozmasın */
+.writer { position: fixed; top: 0; left: 0; z-index: 400; display: flex; flex-direction: column; width: 100%; height: 100dvh; background: var(--bg); }
+
+.writer[hidden], .writer [hidden] { display: none; }
+
+.w-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: calc(8px + env(safe-area-inset-top)) 14px 8px; border-bottom: 1px solid var(--border); }
+
+.w-state { flex: 1; min-width: 0; overflow: hidden; color: var(--muted); font-size: 0.78rem; text-overflow: ellipsis; white-space: nowrap; }
+
+.w-state.err, #postSaveState.err { color: var(--warn); }
+
+.w-back, .w-bar .seg button { min-height: 44px; }
+
+.w-back { padding: 0 8px 0 0; background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+
+.w-write { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: 780px; margin: 0 auto; padding: 14px 16px 0; }
+
+.w-title, .w-body { width: 100%; background: none; border: 0; outline: 0; border-radius: 0; color: var(--text); }
+
+.w-title { flex: none; padding: 4px 0 10px; border-bottom: 1px solid var(--border); font-family: var(--font-display); font-size: 1.4rem; font-weight: 600; }
+
+.w-title:focus-visible { border-bottom-color: var(--accent); }
+
+.w-field { position: relative; }
+
+.w-write .w-field { flex: 1; min-height: 0; display: flex; }
+
+/* 16px altı yazı alanlarında iPhone sayfayı kendiliğinden yakınlaştırır */
+.w-body { flex: 1; padding: 14px 0; resize: none; font-family: var(--font-body); font-size: 1.08rem; line-height: 1.7; }
+
+.w-count { flex: none; margin: 0; padding: 6px 0; color: var(--muted); font-size: 0.75rem; }
+
+.w-preview { flex: 1; width: 100%; border: 0; }
+
+.w-tools { flex: none; display: flex; gap: 4px; overflow-x: auto; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); scrollbar-width: none; overscroll-behavior-x: contain; }
+
+.has-keyboard .w-tools { padding-bottom: 6px; }
+
+.w-tools::-webkit-scrollbar { display: none; }
+
+.w-tools button, .w-tools label { flex: none; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 10px; background: none; border: 1px solid transparent; color: var(--text-2); font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; touch-action: pan-x; user-select: none; -webkit-user-select: none; }
+
+.w-tools button:active, .w-tools label:active { background: var(--accent-soft); color: var(--accent); }
+
+.w-tools button:focus-visible { border-color: var(--accent); }
+
+.w-tools.is-html .md { display: none; }
+
+.w-tip { position: absolute; z-index: 2; padding: 0 5px; background: var(--surface-3); color: var(--accent); font-size: 0.9rem; line-height: 1.6; pointer-events: none; }
+
+.w-find { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+
+.w-find[hidden] { display: none; }
+
+.w-find .input { flex: 1 1 130px; width: auto; min-width: 0; font-size: 16px; }
+
+.post-backups { display: grid; gap: 8px; }
+
+.post-backups .note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+.choice-dialog p { color: var(--text-2); }
+
+.choice-dialog .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Yazma ekranı açıkken bildirimler araç çubuğunu kapatmasın */
+.writer:not([hidden]) ~ .toast-stack { top: calc(64px + env(safe-area-inset-top)); right: 16px; bottom: auto; left: auto; z-index: 410; transform: none; }
+
+@media (min-width: 761px) {
+    .w-tools { justify-content: center; }
+}
+
+@media (max-width: 760px) {
+    .w-bar { gap: 2px 12px; padding-left: 12px; padding-right: 12px; }
+
+    .w-bar .seg { width: 100%; }
+
+    .w-bar .seg button { flex: 1; }
+
+    .w-find .btn { min-height: 44px; }
+
+    #postForm .input { font-size: 16px; }
+}

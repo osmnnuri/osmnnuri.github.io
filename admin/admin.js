@@ -1,5 +1,8 @@
 // ONY Yönetim Paneli: haber ağı, projeler, blog ve kaynak yönetimi
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+import { createDraftSync, backups, same, UNTITLED } from "./draft-sync.js?v=1";
+import { buildIndex } from "./writer-core.js?v=1";
+import { attachEditing, createWriter, isDesktop, isPhone } from "./writer.js?v=1";
 
 const initialHash = location.hash; // davet / şifre sıfırlama bağlantıları istemci başlamadan okunur
 const { url: SB_URL, key: SB_KEY } = window.SUPABASE_CONFIG;
@@ -109,6 +112,7 @@ window.addEventListener("beforeunload", (event) => {
 });
 
 function showLogin(message = "") {
+    writer.close();
     $("#appView").hidden = true;
     $("#loginView").hidden = false;
     $("#loginForm").hidden = false;
@@ -180,8 +184,11 @@ $("#newPassForm").addEventListener("submit", async (event) => {
 });
 
 $("#logoutBtn").addEventListener("click", async () => {
+    await leavePost();
     if (dirty && !confirm("Kaydedilmemiş değişiklikler var. Yine de çıkılsın mı?")) return;
+    closePost();
     dirty = false;
+    currentView = null; // yeniden girişte bölüm baştan açılsın
     await window.PREFS.flush(); // bekleyen tercih değişiklikleri oturum kapanmadan gitsin
     await sb.auth.signOut();
     showLogin();
@@ -206,10 +213,12 @@ function route() {
     if ($("#appView").hidden) return;
     const name = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "haberler";
     if (name === currentView) return;
+    leavePost();
     if (dirty && !confirm("Kaydedilmemiş değişiklikler var. Sayfadan ayrılınsın mı?")) {
         history.replaceState(null, "", `#${currentView}`);
         return;
     }
+    closePost();
     dirty = false;
     currentView = name;
     $$(".view").forEach(v => { v.hidden = v.dataset.view !== name; });
@@ -227,6 +236,7 @@ function toTop() {
 window.addEventListener("hashchange", route);
 
 $$("[data-back]").forEach(btn => btn.addEventListener("click", () => {
+    leavePost();
     if (dirty && !confirm("Kaydedilmemiş değişiklikler var. Listeye dönülsün mü?")) return;
     dirty = false;
     btn.dataset.back === "projeler" ? openProjectList() : openPostList();
@@ -769,14 +779,110 @@ let bodyFormat = "markdown";
 let slugTouched = false;
 const POST_KIND_LABELS = { yazi: "Yazı", rapor: "Rapor", not: "Not" };
 
+// Kayıt, cihaz yedeği ve çakışma koruması (draft-sync.js); açık yazı "doc"
+let doc = null;
+const drafts = createDraftSync(sb, {
+    isCurrent: (d) => d === doc,
+    onState(d, text, isError = false) {
+        if (d !== doc) return;
+        for (const el of [$("#postSaveState"), $("#wState")]) {
+            el.textContent = text;
+            el.classList.toggle("err", isError);
+        }
+    },
+    onSaved(d) {
+        if (d !== doc) return;
+        editingPost = d.post;
+        dirty = drafts.pending(d);
+        if (!slugTouched && !dirty) $("#postForm").slug.value = d.post.slug;
+        if (d.post.published_at) slugTouched = true;
+        updatePostStatus(d.post.status);
+        $("#deletePost").hidden = false;
+        $("#postEditorTitle").textContent = "Yazıyı düzenle";
+    },
+    async onConflict(d, remote) {
+        const choice = await choose("Bu yazı diğer cihazda değişmiş",
+            `Diğer cihazdaki son kayıt ${timeAgo(remote.updated_at)} yapılmış. Hangisiyle devam edelim? Seçmediğin sürüm silinir.`,
+            "Buradakini kaydet", "Diğer cihazdakini aç");
+        if (choice === "remote" && d === doc) {
+            drafts.discard(d);
+            openPostEditor(remote);
+        }
+        return choice;
+    },
+});
+
+// İki seçenekli soru; Esc ile geçilemez çünkü seçim yazının hangi sürümünün kalacağını belirler
+function choose(title, text, localLabel, remoteLabel) {
+    const dialog = $("#choiceDialog");
+    $("#choiceTitle").textContent = title;
+    $("#choiceText").textContent = text;
+    $('[data-choice="local"]', dialog).textContent = localLabel;
+    $('[data-choice="remote"]', dialog).textContent = remoteLabel;
+    return new Promise(resolve => {
+        dialog.oncancel = (event) => event.preventDefault();
+        dialog.onclick = (event) => {
+            const choice = event.target.closest("[data-choice]")?.dataset.choice;
+            if (!choice) return;
+            dialog.close();
+            resolve(choice);
+        };
+        dialog.showModal();
+    });
+}
+
+function postSnapshot() {
+    const f = $("#postForm");
+    return {
+        title: f.title.value.trim(),
+        slug: f.slug.value.trim(),
+        kind: f.kind.value,
+        tags: splitList(f.tags.value),
+        excerpt: nullIfEmpty(f.excerpt.value),
+        cover_url: f.dataset.cover || null,
+        body: f.body.value,
+        body_format: bodyFormat,
+        reading_minutes: readingMinutes(f.body.value, bodyFormat),
+        file_url: attachment?.file_url ?? null,
+        file_name: attachment?.file_name ?? null,
+        file_type: attachment?.file_type ?? null,
+        file_size: attachment?.file_size ?? null,
+    };
+}
+
+function postChanged() {
+    if (!doc) return;
+    dirty = true;
+    drafts.change(doc, postSnapshot());
+    writer.sync();
+    updatePostPreviewSoon();
+}
+
+function closePost() {
+    if (!doc) return;
+    const d = doc;
+    doc = null;
+    dirty = false;
+    writer.close();
+    return drafts.leave(d);
+}
+
+// Taslaktan çıkarken sorulmaz: hemen kaydedilir, olmazsa cihazda kalır. Yayındaki yazının değişikliği için sorulur
+function leavePost() {
+    if (doc && !(dirty && !drafts.autosaves(doc))) return closePost();
+}
+
 async function openPostList() {
+    closePost();
     $("#postListPane").hidden = false;
     $("#postEditorPane").hidden = true;
     const table = $("#postTable");
     table.innerHTML = `<tbody><tr><td class="muted">Yükleniyor...</td></tr></tbody>`;
+    await drafts.settle();
     const { data, error } = await sb.from("posts").select("id, slug, title, kind, status, published_at, updated_at, file_name").order("updated_at", { ascending: false });
     if (error) return fail(error, "Yazılar yüklenemedi");
     posts = data;
+    renderPostBackups();
     table.innerHTML = posts.length ? `<thead><tr><th>Başlık</th><th>Tür</th><th>Durum</th><th>Tarih</th><th></th></tr></thead><tbody>
         ${posts.map(p => `<tr data-id="${p.id}">
             <td class="title-cell"><strong>${esc(p.title)}</strong><span>/${esc(p.slug)}${p.file_name ? ` · Ek: ${esc(p.file_name)}` : ""}</span></td>
@@ -791,15 +897,65 @@ async function openPostList() {
         : `<tbody><tr><td class="empty">Henüz yazı yok. "+ Yeni yazı" ile ilk yazınızı ya da raporunuzu ekleyin.</td></tr></tbody>`;
 }
 
-$("#postTable").addEventListener("click", async (event) => {
+// Hiç kaydedilememiş ya da başka yerden silinmiş yazıların bu cihazdaki yedekleri
+function renderPostBackups() {
+    const lost = backups.all().filter(b => !posts.some(p => p.id === b.id));
+    $("#postBackups").innerHTML = lost.map(b => `<div class="note" data-id="${esc(b.id)}">
+        <span>Yalnızca bu cihazda: <strong>${esc(b.snap.title || UNTITLED)}</strong> · ${timeAgo(b.at)}</span>
+        <span class="actions"><button type="button" class="btn small" data-restore>Devam et</button><button type="button" class="btn small" data-drop>Sil</button></span>
+    </div>`).join("");
+}
+
+$("#postBackups").addEventListener("click", async (event) => {
+    const id = event.target.closest("[data-id]")?.dataset.id;
+    const restore = event.target.closest("[data-restore]");
+    const drop = event.target.closest("[data-drop]");
+    if (!id || !(restore || drop)) return;
+    if (drop && !confirm("Bu yazının tek kopyası bu cihazda. Kalıcı olarak silinsin mi?")) return;
+    await drafts.settle(id);
+    const backup = backups.get(id);
+    if (!backup) return openPostList(); // bu arada sunucuya kaydedilmiş
+    if (restore) return openPostEditor(null, {}, backup);
+    backups.remove(id);
+    renderPostBackups();
+});
+
+// Gönderilmemiş cihaz yedeği varsa hangi sürümle devam edileceğini sorar
+async function openPost(id) {
+    await drafts.settle(id);
+    const post = await drafts.fetchPost(id);
+    if (!post) throw new Error("Yazı bulunamadı.");
+    const backup = backups.get(id);
+    if (backup && same(backup.snap, post)) backups.remove(id);
+    else if (backup) {
+        const changed = backup.base !== post.updated_at;
+        const choice = await choose("Bu cihazda gönderilmemiş değişiklik var",
+            `${timeAgo(backup.at)} yazdıkların kaydedilmemiş.${changed ? " Yazı bu arada diğer cihazda da değişmiş." : ""} Hangisiyle devam edelim? Seçmediğin sürüm silinir.`,
+            "Buradakini geri yükle", "Kayıtlı olanı aç");
+        if (choice === "local") return openPostEditor(post, {}, backup);
+        backups.remove(id);
+    }
+    openPostEditor(post);
+}
+
+$("#postTable").addEventListener("click", (event) => {
     const row = event.target.closest("tr[data-id]");
-    if (!row || !event.target.closest("[data-edit]")) return;
-    const { data, error } = await sb.from("posts").select("*").eq("id", row.dataset.id).single();
-    if (error) return fail(error);
-    openPostEditor(data);
+    const button = event.target.closest("[data-edit]");
+    if (row && button) busy(button, () => openPost(row.dataset.id).catch(error => fail(error, "Yazı açılamadı")));
 });
 
 $("#newPost").addEventListener("click", () => openPostEditor(null));
+
+// Panele dönünce: burada değişiklik yoksa yazının diğer cihazdaki son hali gelir
+document.addEventListener("visibilitychange", async () => {
+    const d = doc;
+    if (document.hidden || !d?.post || drafts.pending(d)) return;
+    const remote = await drafts.fetchPost(d.id).catch(() => null);
+    if (remote && d === doc && !drafts.pending(d) && remote.updated_at !== d.post.updated_at) {
+        openPostEditor(remote);
+        toast("Yazının son hali yüklendi.");
+    }
+});
 
 function setPostMode(mode) {
     $$("#postModes button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
@@ -827,19 +983,23 @@ function setCover(src) {
     $("#postCoverRemove").hidden = !src;
 }
 
-async function openPostEditor(p, preset = {}) {
+async function openPostEditor(p, preset = {}, backup = null) {
+    const wasWriting = writer.isOpen();
+    closePost();
     if (currentView !== "blog") { location.hash = "#blog"; currentView = "blog"; $$(".view").forEach(v => { v.hidden = v.dataset.view !== "blog"; }); $$(".side-nav a").forEach(a => a.classList.toggle("current", a.dataset.view === "blog")); }
     editingPost = p;
-    const v = p || { kind: "yazi", status: "draft", body: "", body_format: "markdown", ...preset };
+    const v = { kind: "yazi", status: "draft", body: "", body_format: "markdown", ...preset, ...p, ...backup?.snap };
+    doc = drafts.open(p, backup?.id);
     const form = $("#postForm");
     form.reset();
-    form.title.value = v.title || "";
+    form.title.value = v.status === "draft" && v.title === UNTITLED ? "" : v.title || "";
     form.slug.value = v.slug || (v.title ? slugify(v.title) : "");
     form.kind.value = v.kind;
     form.tags.value = (v.tags || []).join(", ");
     form.excerpt.value = v.excerpt || "";
     form.body.value = v.body || "";
-    slugTouched = !!p;
+    // Adres, elle değiştirilmedikçe ilk yayına kadar başlığı izler
+    slugTouched = !!(v.published_at || (v.slug && !v.slug.startsWith("taslak-") && v.slug !== slugify(v.title || "")));
     attachment = v.file_url ? { file_url: v.file_url, file_name: v.file_name, file_type: v.file_type, file_size: v.file_size } : null;
     form.dataset.cover = v.cover_url || "";
     setCover(v.cover_url);
@@ -851,15 +1011,21 @@ async function openPostEditor(p, preset = {}) {
     $("#deletePost").hidden = !p;
     $("#postListPane").hidden = true;
     $("#postEditorPane").hidden = false;
-    dirty = !!preset.title;
+    dirty = false;
+    $("#postSaveState").textContent = $("#wState").textContent = "";
+    $("#openWriter").textContent = isPhone() ? "Yazmaya dön" : "Odak modu";
     updatePostPreview();
     toTop();
+    if (preset.title || backup) postChanged();
+    loadWordIndex();
+    if (isPhone() || wasWriting) writer.open();
 }
 
 function updatePostStatus(status) {
     const pill = $("#postStatus");
     pill.className = `status-pill ${status}`;
     pill.textContent = status === "published" ? "Yayında" : "Taslak";
+    $("#saveDraft").hidden = status === "published"; // yayındaki yazı yalnızca "Güncelle" ile değişir
     $("#unpublishPost").hidden = status !== "published";
     $("#publishPost").textContent = status === "published" ? "Güncelle" : "Yayınla";
 }
@@ -876,7 +1042,7 @@ function readingMinutes(body, format) {
     return words ? Math.max(1, Math.round(words / 200)) : null;
 }
 
-function updatePostPreview() {
+function postPreviewHtml() {
     const f = $("#postForm");
     const cover = f.dataset.cover;
     const tags = splitList(f.tags.value);
@@ -894,17 +1060,21 @@ function updatePostPreview() {
             ${isPdf ? `<iframe class="post-pdf" src="${esc(attachment.file_url)}"></iframe>` : ""}` : ""}
         ${tags.length ? `<div class="tags post-tags">${tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
     </article></main>`;
-    $("#postPreview").srcdoc = previewDoc(body);
+    return previewDoc(body);
+}
+
+function updatePostPreview() {
+    if (!writer.isOpen()) $("#postPreview").srcdoc = postPreviewHtml();
 }
 
 const updatePostPreviewSoon = debounce(updatePostPreview, 300);
 
 $("#postForm").addEventListener("input", (event) => {
-    dirty = true;
     const f = $("#postForm");
+    if (event.target.type === "file") return;
     if (event.target === f.slug) slugTouched = true;
-    if (event.target === f.title && !slugTouched) f.slug.value = slugify(f.title.value);
-    updatePostPreviewSoon();
+    if (event.target === f.title && !slugTouched) f.slug.value = f.title.value.trim() ? slugify(f.title.value) : "";
+    postChanged();
 });
 
 $("#postModes").addEventListener("click", (event) => {
@@ -939,7 +1109,9 @@ $("#mdImageUpload").addEventListener("change", async (event) => {
     event.target.value = "";
     if (!file) return;
     try {
+        const d = doc;
         const src = await uploadFile("media", `blog/${postFolder()}`, file);
+        if (d !== doc) return;
         insertAtCursor($("#postForm").body, `\n![`, `](${src})\n`, "görsel açıklaması");
         toast("Görsel yüklendi ve eklendi.");
     } catch (error) { fail(error, "Yükleme başarısız"); }
@@ -950,38 +1122,38 @@ $("#postCoverUpload").addEventListener("change", async (event) => {
     event.target.value = "";
     if (!file) return;
     try {
+        const d = doc;
         const src = await uploadFile("media", `blog/${postFolder()}`, file);
+        if (d !== doc) return;
         $("#postForm").dataset.cover = src;
         setCover(src);
-        dirty = true;
-        updatePostPreview();
+        postChanged();
     } catch (error) { fail(error, "Yükleme başarısız"); }
 });
 
 $("#postCoverRemove").addEventListener("click", () => {
     $("#postForm").dataset.cover = "";
     setCover(null);
-    dirty = true;
-    updatePostPreview();
+    postChanged();
 });
 
 $("#toMarkdown").addEventListener("click", () => {
     if (!confirm("HTML içerik silinip boş bir Markdown düzenleyicisine dönülsün mü?")) return;
     $("#postForm").body.value = "";
     setBodyFormat("markdown");
-    dirty = true;
-    updatePostPreview();
+    postChanged();
 });
 
 $("#attachmentRemove").addEventListener("click", () => {
     attachment = null;
     renderAttachment();
-    dirty = true;
-    updatePostPreview();
+    postChanged();
 });
 
 async function attachFile(file) {
+    const d = doc;
     const url = await uploadFile("blog-files", postFolder(), file);
+    if (d !== doc) throw new Error("Yükleme sürerken başka yazıya geçildi.");
     attachment = { file_url: url, file_name: file.name, file_type: file.type || null, file_size: file.size };
     renderAttachment();
 }
@@ -1034,8 +1206,7 @@ async function handlePostFile(file) {
         if (ext === "pdf" && form.kind.value === "yazi") form.kind.value = "rapor";
         toast("Dosya yazıya ek olarak eklendi.");
     }
-    dirty = true;
-    updatePostPreview();
+    postChanged();
 }
 
 $("#postFileInput").addEventListener("change", async (event) => {
@@ -1054,55 +1225,85 @@ dropzone.addEventListener("drop", async (event) => {
     if (file) await handlePostFile(file).catch(error => fail(error, "Dosya işlenemedi"));
 });
 
-async function savePost(status, button) {
+// ----- Yazma kolaylıkları -----
+let wordIndex = [];
+async function loadWordIndex() {
+    if (wordIndex.length || !isDesktop()) return;
+    wordIndex = buildIndex([]);
+    const { data } = await sb.from("posts").select("title, body").limit(200);
+    wordIndex = buildIndex((data || []).flatMap(p => [p.title, p.body]));
+}
+
+const editingOptions = {
+    isMarkdown: () => bodyFormat === "markdown",
+    getIndex: () => wordIndex,
+    onSave() {
+        if (editingPost?.status === "published") toast("Yayındaki yazı için Ayrıntılar'daki Güncelle düğmesini kullanın.");
+        else saveDraft();
+    },
+};
+
+const formEditing = attachEditing($("#postForm").body, editingOptions);
+$("#postFind").addEventListener("click", formEditing.openFind);
+
+const writer = createWriter({
+    ...editingOptions,
+    form: $("#postForm"),
+    previewHtml: postPreviewHtml,
+    async upload(file) {
+        const d = doc;
+        try {
+            const src = await uploadFile("media", `blog/${postFolder()}`, file);
+            if (d !== doc) return null;
+            toast("Görsel yüklendi ve eklendi.");
+            return src;
+        } catch (error) { fail(error, "Yükleme başarısız"); return null; }
+    },
+    onBack: () => $('[data-back="blog"]').click(),
+    onClose: updatePostPreview,
+});
+$("#openWriter").addEventListener("click", writer.open);
+
+// ----- Kaydet, yayınla, sil -----
+async function saveDraft(button) {
     const form = $("#postForm");
-    if (!form.reportValidity()) return;
+    if (!doc || (form.slug.value && !form.slug.reportValidity())) return;
+    const d = doc;
     await busy(button, async () => {
-        const row = {
-            title: form.title.value.trim(),
-            slug: form.slug.value.trim(),
-            kind: form.kind.value,
-            tags: splitList(form.tags.value),
-            excerpt: nullIfEmpty(form.excerpt.value),
-            cover_url: form.dataset.cover || null,
-            body: form.body.value,
-            body_format: bodyFormat,
-            reading_minutes: readingMinutes(form.body.value, bodyFormat),
-            file_url: attachment?.file_url ?? null,
-            file_name: attachment?.file_name ?? null,
-            file_type: attachment?.file_type ?? null,
-            file_size: attachment?.file_size ?? null,
-            status,
-        };
-        if (status === "published" && !(editingPost && editingPost.published_at)) row.published_at = new Date().toISOString();
-        if (!row.body.trim() && !row.file_url && status === "published") {
-            toast("Yayınlamadan önce içerik yazın ya da bir dosya ekleyin.", "err");
-            return;
-        }
-        const query = editingPost
-            ? sb.from("posts").update(row).eq("id", editingPost.id).select().single()
-            : sb.from("posts").insert(row).select().single();
-        const { data, error } = await query;
-        if (error) return fail(error.code === "23505" ? new Error("Bu adres (slug) başka bir yazıda kullanılıyor.") : error, "Kaydedilemedi");
-        editingPost = data;
-        dirty = false;
-        slugTouched = true;
-        updatePostStatus(data.status);
-        $("#deletePost").hidden = false;
-        $("#postEditorTitle").textContent = "Yazıyı düzenle";
-        toast(status === "published" ? "Yazı yayında. Blog sayfasında görünüyor." : "Taslak kaydedildi.");
+        const result = await drafts.save(d);
+        if (result?.error) return fail(result.error, "Kaydedilemedi, yazınız bu cihazda duruyor");
+        toast(d.post && !drafts.pending(d) ? "Taslak kaydedildi." : "Kaydedilecek yeni bir şey yok.");
     });
 }
 
-$("#saveDraft").addEventListener("click", (e) => savePost(editingPost?.status === "published" ? "published" : "draft", e.currentTarget));
+async function savePost(status, button) {
+    const form = $("#postForm");
+    if (!doc || !form.reportValidity()) return;
+    if (status === "published" && !form.body.value.trim() && !attachment) {
+        toast("Yayınlamadan önce içerik yazın ya da bir dosya ekleyin.", "err");
+        return;
+    }
+    const d = doc;
+    await busy(button, async () => {
+        d.snap = postSnapshot();
+        const result = await drafts.save(d, status);
+        if (result?.error) return fail(result.error, "Kaydedilemedi");
+        if (result?.data) toast(status === "published" ? "Yazı yayında. Blog sayfasında görünüyor." : "Yazı yayından kaldırıldı, taslak olarak duruyor.");
+    });
+}
+
+$("#saveDraft").addEventListener("click", (e) => saveDraft(e.currentTarget));
 $("#publishPost").addEventListener("click", (e) => savePost("published", e.currentTarget));
 $("#unpublishPost").addEventListener("click", (e) => savePost("draft", e.currentTarget));
 
 $("#deletePost").addEventListener("click", (event) => busy(event.currentTarget, async () => {
     if (!editingPost || !confirm(`"${editingPost.title}" kalıcı olarak silinsin mi? Bu işlem geri alınamaz.\n\nSadece gizlemek için "Yayından kaldır" kullanabilirsiniz.`)) return;
-    const { data, error } = await sb.from("posts").delete().eq("id", editingPost.id).select("id");
+    const d = doc;
+    clearTimeout(d.timer);
+    await d.chain; // süren kayıt bitsin, silinen yazıya sonradan yazılmasın
+    const { data, error } = await sb.from("posts").delete().eq("id", d.id).select("id");
     if (error || !data?.length) return fail(error || new Error("Yetki yok ya da kayıt bulunamadı."), "Silinemedi");
-    dirty = false;
+    drafts.discard(d);
     toast("Yazı silindi.");
     openPostList();
 }));

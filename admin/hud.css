@@ -272,6 +272,7 @@ label, .table th, .report-eyebrow { letter-spacing: 0.05em; }
 
 .hud-btn { display: grid; place-items: center; width: 34px; height: 34px; flex: none; background: none; border: 1px solid var(--border-strong); color: var(--accent); font-size: 1rem; cursor: pointer; transition: background 0.15s ease, box-shadow 0.15s ease; }
 
+a.hud-btn { text-decoration: none; }
 .hud-btn:hover { background: var(--accent-soft); box-shadow: var(--glow); }
 
 /* ===== Geçişler =====

@@ -1,4 +1,4 @@
--- Etkinlik bildirimi: events-digest fonksiyonu günde bir kez yeni etkinlikleri Telegram'a yollar.
+-- Etkinlikler: fetch-events fonksiyonu günde bir kez açık etkinlikleri toplar, panel Haber Ağı'nda gösterir.
 
 create table public.events (
     id bigint generated always as identity primary key,
@@ -11,7 +11,7 @@ create table public.events (
     dates text not null default '',
     deadline date,
     first_seen_at timestamptz not null default now(),
-    sent_at timestamptz,
+    last_seen_at timestamptz not null default now(),
     unique (source, external_id)
 );
 
@@ -23,14 +23,14 @@ create policy "Yönetici etkinlikleri okur" on public.events
 revoke all on public.events from anon;
 revoke insert, update, delete on public.events from authenticated; -- yazma yalnızca fonksiyondan
 
-create or replace function public.trigger_events_digest()
+create or replace function public.trigger_fetch_events()
 returns bigint
 language sql
 security definer
 set search_path = ''
 as $$
     select net.http_post(
-        url := 'https://bwwdthjkhnjmxoifwoiz.supabase.co/functions/v1/events-digest',
+        url := 'https://bwwdthjkhnjmxoifwoiz.supabase.co/functions/v1/fetch-events',
         headers := jsonb_build_object(
             'Content-Type', 'application/json',
             'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'news_cron_secret')
@@ -40,7 +40,7 @@ as $$
     );
 $$;
 
-revoke execute on function public.trigger_events_digest() from public, anon, authenticated;
+revoke execute on function public.trigger_fetch_events() from public, anon, authenticated;
 
 -- 06:00 UTC = Türkiye saati 09:00
-select cron.schedule('events-digest-daily', '0 6 * * *', 'select public.trigger_events_digest()');
+select cron.schedule('fetch-events-daily', '0 6 * * *', 'select public.trigger_fetch_events()');

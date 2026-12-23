@@ -53,9 +53,9 @@ Sıralama puanı: `(ilgi + kaynak ağırlığı × 2 + ilan/fırsat bonusu 4) ×
 - Ayarlar `notification_settings` tablosunda (tek satır); geçmiş `notification_log` tablosunda.
 - VAPID anahtar çifti fonksiyon ilk çalıştığında üretilip yalnızca Vault'a yazıldı (`vapid_public_key`, `vapid_private_key`). Push servisi 404/410 döndüren abonelikler kendiliğinden silinir.
 
-## Etkinlik bildirimi (Telegram)
+## Etkinlikler
 
-- `events-digest` edge function'ı her gün 09:00'da (Türkiye) `pg_cron` ile çalışır: Devpost, CTFtime (45 gün içinde başlayanlar) ve Coderspace'ten online ya da Türkiye'deki etkinlikleri `events` tablosuna ekler, henüz gönderilmemiş en çok 15 tanesini (en yakın tarihli önce) tek Telegram mesajıyla yollar.
-- Kurulum: Telegram'da @BotFather ile bot aç, botuna bir mesaj yaz, `https://api.telegram.org/bot<ANAHTAR>/getUpdates` yanıtındaki `chat.id` değerini al; Supabase panelinde **Edge Functions → Secrets** altına `TELEGRAM_BOT_TOKEN` ve `TELEGRAM_CHAT_ID` ekle.
-- Yayına almak için: `0011_events_digest.sql` uygulanır ve `supabase functions deploy events-digest` çalıştırılır.
+- `fetch-events` edge function'ı her gün 09:00'da (Türkiye) `pg_cron` ile, ayrıca paneldeki "Şimdi yenile" ile çalışır: Devpost, CTFtime (45 gün içinde başlayanlar) ve Coderspace'ten online ya da Türkiye'deki açık etkinlikleri `events` tablosuna yazar; kaynakta artık listelenmeyenleri siler.
+- Panelde **Haber Ağı → Etkinlikler** altında en yakın tarihli önce listelenir.
 - Bir kaynak bozulursa diğerleri sürer; durum fonksiyon yanıtındaki `found` alanında ve günlüklerde görünür.
+- Telegram bildirimi henüz yok.

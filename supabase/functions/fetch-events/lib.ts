@@ -1,4 +1,4 @@
-// Etkinlik kaynaklarını ayrıştırma ve Telegram mesajını kurma. Saf fonksiyonlar: tests/events.test.mjs.
+// Etkinlik kaynaklarını ayrıştırma. Saf fonksiyonlar: tests/events.test.mjs.
 
 export type Event = {
     source: "devpost" | "ctftime" | "coderspace";
@@ -10,8 +10,6 @@ export type Event = {
     dates: string; // gösterilecek dönem, yoksa ""
     deadline: string | null; // YYYY-MM-DD: son başvuru (CTF için başlangıç)
 };
-
-export const MAX_PER_MESSAGE = 15;
 
 const IN_TURKEY = /turkey|türkiye|turkiye|istanbul|i̇stanbul|ankara|izmir|i̇zmir/i;
 const EN_MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -146,16 +144,4 @@ export function parseCoderspace(html: string, now: Date): Event[] {
         });
     }
     return out;
-}
-
-const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-export function buildMessage(events: Event[], remaining: number): string {
-    const blocks = events.map((e) => {
-        const due = e.deadline && e.source !== "ctftime" ? `son başvuru ${trDate(e.deadline)}` : "";
-        const details = [e.location, e.dates, due].filter(Boolean).join(" · ");
-        return `<b>${escape(e.kind)}</b> · <a href="${escape(e.url)}">${escape(e.title.slice(0, 120))}</a>\n${escape(details)}`;
-    });
-    const more = remaining > 0 ? `\n\nSırada ${remaining} etkinlik daha var, sonraki günlerde gelecek.` : "";
-    return `🏆 ${events.length} yeni etkinlik\n\n${blocks.join("\n\n")}${more}`;
 }

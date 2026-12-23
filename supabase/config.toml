@@ -13,6 +13,6 @@ verify_jwt = false
 [functions.assistant]
 verify_jwt = false
 
-# Günlük etkinlik özeti: yalnızca pg_cron çağırır (x-cron-secret).
-[functions.events-digest]
+# Etkinlik toplayıcı: pg_cron (x-cron-secret) ya da yönetici JWT'si.
+[functions.fetch-events]
 verify_jwt = false

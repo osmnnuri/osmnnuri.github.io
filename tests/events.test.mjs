@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildMessage, parseCoderspace, parseCtftime, parseDevpost } from "../supabase/functions/events-digest/lib.ts";
+import { parseCoderspace, parseCtftime, parseDevpost } from "../supabase/functions/fetch-events/lib.ts";
 
 const devpost = (over) => ({
     id: 1, title: "AI Challenge", url: "https://ai.devpost.com/", invite_only: false,
@@ -71,12 +71,4 @@ test("coderspace: JSON-LD'den şehir okunur, yurt dışı elenir", () => {
         card("yerel", "Hackathon", "Yerel", "") + card("uzak", "Hackathon", "Uzak", "");
     const out = parseCoderspace(html, now);
     assert.deepEqual(out.map((e) => e.location), ["Ankara"]);
-});
-
-test("mesaj: HTML kaçışlanır, kalan sayısı yazılır", () => {
-    const msg = buildMessage([{ source: "devpost", external_id: "1", kind: "Hackathon", title: "A <b> & B", url: "https://x.io/?a=1&b=2", location: "Online", dates: "", deadline: "2027-01-11" }], 7);
-    assert.match(msg, /A &lt;b&gt; &amp; B/);
-    assert.match(msg, /a=1&amp;b=2/);
-    assert.match(msg, /11 Ocak/);
-    assert.match(msg, /7/);
 });

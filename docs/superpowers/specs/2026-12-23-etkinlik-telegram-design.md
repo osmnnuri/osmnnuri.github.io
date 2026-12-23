@@ -1,6 +1,6 @@
 # Etkinlik bildirimi (Telegram) tasarımı
 
-Durum: 2026-12-23'te onaylandı.
+Durum: 2026-12-23'te onaylandı. Aynı gün kapsam değişti: şimdilik etkinlikler yalnızca toplanıp panelde (Haber Ağı → Etkinlikler) gösterilecek; Telegram sonraya kaldı.
 
 ## Amaç
 Hackathon, yarışma ve etkinlikleri otomatik toplayıp Telegram'dan göndermek; başvuru tarihini kaçırmadan katılabileceklerini görmek.

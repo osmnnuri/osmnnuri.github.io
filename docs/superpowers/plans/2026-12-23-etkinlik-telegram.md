@@ -1,5 +1,7 @@
 # Etkinlik Telegram Bildirimi Implementation Plan
 
+> **Not (2026-12-23):** Kapsam değişti; Telegram gönderimi çıkarıldı, fonksiyon `fetch-events` oldu ve sonuçlar panelde gösteriliyor. Aşağısı ilk planın kaydıdır.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans. Steps use checkbox (`- [ ]`) syntax.
 
 **Goal:** Yeni hackathon, yarışma ve etkinlikleri günde bir Telegram mesajıyla göndermek.

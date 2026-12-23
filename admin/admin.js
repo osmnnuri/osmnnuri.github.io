@@ -306,7 +306,11 @@ function newsItemHtml(n) {
 
 async function loadNews(append = false) {
     const list = $("#newsList");
+    const isEvents = news.kind === "events";
+    // Etkinliklerde puan ve ilgi alanı yoktur; o süzgeçler gizlenir
+    $("#newsSort").hidden = $("#interestChips").hidden = $("#newsRelevant").closest("label").hidden = isEvents;
     if (!append) { news.offset = 0; list.innerHTML = `<p class="empty">Yükleniyor...</p>`; }
+    if (isEvents) return loadEvents();
 
     let q = sb.from("news_feed")
         .select("id, url, title, summary, kind, status, relevance, rank, matched, source_name, published_at, fetched_at");
@@ -326,6 +330,7 @@ async function loadNews(append = false) {
         : q.order("rank", { ascending: false }).order("id", { ascending: false });
 
     const { data, error } = await q.range(news.offset, news.offset + PAGE - 1);
+    if (news.kind === "events") return; // yanıt beklenirken sekme değişti
     if (error) { list.innerHTML = ""; return fail(error, "Haberler yüklenemedi"); }
 
     const html = data.map(newsItemHtml).join("");
@@ -333,6 +338,42 @@ async function loadNews(append = false) {
     else list.innerHTML = html || `<p class="empty">Bu filtreye uyan öğe yok. "Şimdi yenile" ile yeni haberleri çekebilir ya da filtreleri gevşetebilirsiniz.</p>`;
     news.offset += data.length;
     $("#newsMore").hidden = data.length < PAGE;
+}
+
+// --- Etkinlikler (fetch-events fonksiyonu yazar), en yakın tarih önce ---
+function eventItemHtml(e, today) {
+    const days = e.deadline ? Math.round((Date.parse(e.deadline) - Date.parse(today)) / 86400000) : null;
+    const date = e.deadline ? new Date(`${e.deadline}T00:00:00`).toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) : "";
+    const details = [
+        e.location,
+        e.dates && `Tarih: ${e.dates}`,
+        date && e.source !== "ctftime" && `Son başvuru: ${date}`,
+    ].filter(Boolean).join(" · ");
+    const isNew = Date.now() - Date.parse(e.first_seen_at) < 86400000;
+    return `<article class="news-item">
+        <div class="score ${days === null ? "" : days <= 3 ? "hi" : days <= 10 ? "mid" : ""}">${days ?? "—"}<small>gün</small></div>
+        <div>
+            <div class="news-meta"><span class="kind firsat">${esc(e.kind)}</span><span>${esc(e.source)}</span>${isNew ? "<span>yeni</span>" : ""}</div>
+            <a class="news-title" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.title)}</a>
+            <p class="news-summary">${esc(details)}</p>
+        </div>
+    </article>`;
+}
+
+async function loadEvents() {
+    const list = $("#newsList");
+    $("#newsMore").hidden = true;
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" });
+    let q = sb.from("events")
+        .select("source, kind, title, url, location, dates, deadline, first_seen_at")
+        .or(`deadline.is.null,deadline.gte.${today}`);
+    const term = news.q.replace(/[%,()*]/g, " ").trim();
+    if (term) q = q.or(`title.ilike.%${term}%,kind.ilike.%${term}%,location.ilike.%${term}%`);
+    const { data, error } = await q.order("deadline", { ascending: true, nullsFirst: false }).limit(300);
+    if (news.kind !== "events") return;
+    if (error) { list.innerHTML = ""; return fail(error, "Etkinlikler yüklenemedi"); }
+    list.innerHTML = data.map(e => eventItemHtml(e, today)).join("")
+        || `<p class="empty">Listelenecek etkinlik yok. "Şimdi yenile" ile kaynakları tarayabilirsiniz.</p>`;
 }
 
 // --- Günlük haber raporu (send-push fonksiyonu yazar) ---
@@ -417,7 +458,11 @@ $("#newsMore").addEventListener("click", () => loadNews(true));
 
 $("#refreshNews").addEventListener("click", (event) => busy(event.currentTarget, async () => {
     toast("Kaynaklar taranıyor, bu biraz sürebilir...");
-    const { data, error } = await sb.functions.invoke("fetch-news", { body: {} });
+    const [{ data, error }, events] = await Promise.all([
+        sb.functions.invoke("fetch-news", { body: {} }),
+        sb.functions.invoke("fetch-events", { body: {} }),
+    ]);
+    if (events.error) fail(events.error, "Etkinlikler yenilenemedi");
     if (error) return fail(error, "Yenileme başarısız");
     const failed = (data.results || []).filter(r => r.error).length;
     toast(`${data.inserted} yeni öğe eklendi${failed ? ` · ${failed} kaynakta hata` : ""}.`);

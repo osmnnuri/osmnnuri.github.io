@@ -52,3 +52,10 @@ Sıralama puanı: `(ilgi + kaynak ağırlığı × 2 + ilan/fırsat bonusu 4) ×
   - **Günlük rapor:** ayarlanan saatte (Türkiye saati) son 24 saatin haberleri Gemini ile özetlenir, `news_reports` tablosuna yazılır ve bildirilir; günde bir kez. Asıl model (`GEMINI_MODEL`, varsayılan `gemini-3.8-flash`) yanıt vermezse (zaman aşımı, 503) sırayla `gemini-3.6-flash` ve `gemini-3.5-flash-lite` denenir; hiçbiri yazamazsa sonraki 3 saatlik çalıştırmada yeniden denenir, son denemede de olmazsa en yüksek puanlı öğelerin başlık listesi gönderilir.
 - Ayarlar `notification_settings` tablosunda (tek satır); geçmiş `notification_log` tablosunda.
 - VAPID anahtar çifti fonksiyon ilk çalıştığında üretilip yalnızca Vault'a yazıldı (`vapid_public_key`, `vapid_private_key`). Push servisi 404/410 döndüren abonelikler kendiliğinden silinir.
+
+## Etkinlikler
+
+- `fetch-events` edge function'ı her gün 09:00'da (Türkiye) `pg_cron` ile, ayrıca paneldeki "Şimdi yenile" ile çalışır: Devpost, CTFtime (45 gün içinde başlayanlar) ve Coderspace'ten online ya da Türkiye'deki açık etkinlikleri `events` tablosuna yazar; kaynakta artık listelenmeyenleri siler.
+- Panelde **Haber Ağı → Etkinlikler** altında en yakın tarihli önce listelenir.
+- Bir kaynak bozulursa diğerleri sürer; durum fonksiyon yanıtındaki `found` alanında ve günlüklerde görünür.
+- Telegram bildirimi henüz yok.

@@ -52,3 +52,10 @@ Sıralama puanı: `(ilgi + kaynak ağırlığı × 2 + ilan/fırsat bonusu 4) ×
   - **Günlük rapor:** ayarlanan saatte (Türkiye saati) son 24 saatin haberleri Gemini ile özetlenir, `news_reports` tablosuna yazılır ve bildirilir; günde bir kez. Asıl model (`GEMINI_MODEL`, varsayılan `gemini-3.8-flash`) yanıt vermezse (zaman aşımı, 503) sırayla `gemini-3.6-flash` ve `gemini-3.5-flash-lite` denenir; hiçbiri yazamazsa sonraki 3 saatlik çalıştırmada yeniden denenir, son denemede de olmazsa en yüksek puanlı öğelerin başlık listesi gönderilir.
 - Ayarlar `notification_settings` tablosunda (tek satır); geçmiş `notification_log` tablosunda.
 - VAPID anahtar çifti fonksiyon ilk çalıştığında üretilip yalnızca Vault'a yazıldı (`vapid_public_key`, `vapid_private_key`). Push servisi 404/410 döndüren abonelikler kendiliğinden silinir.
+
+## Etkinlik bildirimi (Telegram)
+
+- `events-digest` edge function'ı her gün 09:00'da (Türkiye) `pg_cron` ile çalışır: Devpost, CTFtime (45 gün içinde başlayanlar) ve Coderspace'ten online ya da Türkiye'deki etkinlikleri `events` tablosuna ekler, henüz gönderilmemiş en çok 15 tanesini (en yakın tarihli önce) tek Telegram mesajıyla yollar.
+- Kurulum: Telegram'da @BotFather ile bot aç, botuna bir mesaj yaz, `https://api.telegram.org/bot<ANAHTAR>/getUpdates` yanıtındaki `chat.id` değerini al; Supabase panelinde **Edge Functions → Secrets** altına `TELEGRAM_BOT_TOKEN` ve `TELEGRAM_CHAT_ID` ekle.
+- Yayına almak için: `0011_events_digest.sql` uygulanır ve `supabase functions deploy events-digest` çalıştırılır.
+- Bir kaynak bozulursa diğerleri sürer; durum fonksiyon yanıtındaki `found` alanında ve günlüklerde görünür.

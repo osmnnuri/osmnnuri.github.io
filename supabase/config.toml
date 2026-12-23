@@ -12,3 +12,7 @@ verify_jwt = false
 # Panel asistanı: yalnızca yönetici JWT'siyle çalışır, doğrulamayı diğerleri gibi kendi içinde yapar.
 [functions.assistant]
 verify_jwt = false
+
+# Günlük etkinlik özeti: yalnızca pg_cron çağırır (x-cron-secret).
+[functions.events-digest]
+verify_jwt = false

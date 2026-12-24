@@ -123,6 +123,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cevir svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .cevir:hover span{text-decoration:underline;text-underline-offset:5px}
 
+/* ---------- açılış: ekranı kaplayan yüzey telefonun arkasıdır, logo yazılınca uzaklaşıp yerine oturur (telefon.js) ---------- */
+.acilis{display:none}
+[data-acilis] .acilis{display:block;position:fixed;inset:0;z-index:60;overflow:hidden;touch-action:none;animation:perde .3s 5s forwards}
+.acilis .arka{--en:max(104vw,66svh);--b:calc(var(--en)/.471);inset:auto;left:calc(50vw - var(--en)/2);top:calc(50svh - var(--b)*.5207);width:var(--en);height:var(--b);transform:none;transform-origin:0 0;will-change:transform;cursor:default}
+.acilis .ony{scale:.6}
+.acilis .mercek{opacity:0}
+.acilis .yaz>*{animation-duration:.42s;animation-delay:.1s}
+.acilis .yaz>:last-child{animation-duration:.68s;animation-delay:.42s}
+@keyframes perde{to{opacity:0;visibility:hidden}}
+
 /* ---------- telefonun ekranı ---------- */
 .ekran{position:relative;height:100%;overflow:hidden;border-radius:calc(var(--b)*.06);background:#0b2126;color:#fff;isolation:isolate}
 .ekran::before{content:"";position:absolute;z-index:2;inset:0;background:#04090b;opacity:0;pointer-events:none;transition:opacity .55s}
@@ -327,6 +337,7 @@ footer span{margin-right:auto;color:var(--g)}
     .hal[inert],.ad{display:none}
     .ana h1{font-size:44px}.ana>p{font-size:18px}
     .taraf{--b:min(70svh,600px);padding:20px 0 12px}
+    .acilis .ony{scale:1}
     .cevir{position:static;margin-top:26px}.cevir span{display:inline}
     .acik .taraf{order:-1;padding-bottom:30px}
     .acik .yazi{padding:10px 20px 84px}

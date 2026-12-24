@@ -291,7 +291,7 @@ footer span{margin-right:auto;color:var(--g)}
 #modal-body :is(p,ul){margin-bottom:14px}
 #modal-body ul:not([class]){list-style:disc;padding-left:22px}
 #modal-body>a:not(.btn){display:inline-grid;align-content:center;min-height:44px}
-#modal-body>img{margin:24px auto;border-radius:5px}
+#modal-body>img{width:auto;max-height:460px;margin:24px auto;border-radius:5px}
 .tech-list li{display:inline}
 .image-row{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-block:24px;padding:28px 16px;border-radius:5px;background:var(--mr,var(--s))}
 .image-row img{width:auto;max-height:460px;object-fit:contain;border-radius:14px}

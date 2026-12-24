@@ -436,6 +436,66 @@ const projectData = { // Statik yedek: veritabanına ulaşılamazsa kullanılır
                 <li>454 otomatik test</li>
             </ul>
         `
+    },
+    'CodeLatch': {
+        title: 'CodeLatch Güvenlik Tarayıcısı',
+        content: `
+            <p>
+                <strong>CodeLatch</strong>, yapay zekâ desteğiyle (vibe coding) geliştirilen projeleri yayına çıkmadan önce tarayan
+                kural tabanlı bir güvenlik kontrol aracıdır. Proje klasörünü seçersiniz; tarama tarayıcınızın içinde yapılır,
+                bulunan açıklar puanlanır ve her biri çözümüyle birlikte raporlanır.
+            </p>
+
+            <div class="image-row wide">
+                <img src="görseller/codeLatch/06-masaustu-ana-sayfa.webp" alt="CodeLatch ana sayfa ve kural paketleri" loading="lazy">
+            </div>
+
+            <h3>Problem</h3>
+            <p>
+                Yapay zekâ araçlarıyla çalışan bir uygulama çıkarmak kolaylaştı, ama güvenlik ayarları çoğu zaman gözden kaçıyor:
+                kapalı unutulan veritabanı kuralları, koda gömülü anahtarlar, oturum kontrolü olmayan API uçları. Amacım bu hataları
+                yayından önce yakalayan, kodu başka bir yere göndermeyen ve sonucu anlaşılır bir dille anlatan bir araç yapmaktı.
+            </p>
+
+            <h3>Ürettiğim Çözüm</h3>
+            <ul class="feature-list">
+                <li><strong>29 güvenlik kuralı:</strong> Gizli anahtarlar, veritabanı (Supabase RLS, Firebase), oturum ve yetki, yapılandırma ve kod olmak üzere beş grupta. Aynı kod her taramada aynı sonucu verir.</li>
+                <li><strong>Tarama tarayıcıda:</strong> Seçilen klasör yalnızca bellekte okunur, sunucuya kaynak kod gönderilmez ve <code>.env</code> dosyaları okunmaz.</li>
+                <li><strong>Yapay zekâ maliyeti yok:</strong> Denetimi yapay zekâ servisi değil, TypeScript ile yazılmış kural motoru yapar.</li>
+                <li><strong>Koda dokunmaz:</strong> Düzeltmeyi kendisi uygulamaz; adımları, örnek kodu ve yapay zekâ editörüne yapıştırılacak hazır metni verir.</li>
+            </ul>
+
+            <h3>Öne Çıkan Özellikler</h3>
+
+            <p><strong>Puanlı rapor:</strong> Proje 100 üzerinden puan ve harf notu alır. Bulgular kritik, yüksek, orta ve düşük olarak ayrılır, kategoriye göre süzülür ve rapor Markdown dosyası olarak indirilir.</p>
+            <div class="image-row wide">
+                <img src="görseller/codeLatch/07-masaustu-rapor.webp" alt="CodeLatch tarama raporu, güvenlik skoru ve bulgu sayıları" loading="lazy">
+            </div>
+
+            <p><strong>Bulgu detayı:</strong> Her bulguda sorunlu satır, saldırganın bununla ne yapabileceği ve adım adım çözüm yer alır. Ekranlardaki tarama, açıkları bilerek bırakılmış örnek bir projeye aittir.</p>
+            <div class="image-row wide">
+                <img src="görseller/codeLatch/08-masaustu-bulgu.webp" alt="CodeLatch bulgu listesi, saldırı etkisi ve düzeltme adımları" loading="lazy">
+            </div>
+
+            <p><strong>Kontrol listesi ve rehber:</strong> Koddan anlaşılamayan adımlar (yedekleme, anahtar yenileme gibi) için yayın öncesi kontrol listesi ve bütün kuralları açıklayan bir rehber var. Arayüz telefonda da kullanılabilir, açık ve koyu teması bulunur.</p>
+            <div class="image-row">
+                <img src="görseller/codeLatch/04-kontrol-listesi.webp" alt="CodeLatch yayın öncesi kontrol listesi" loading="lazy">
+                <img src="görseller/codeLatch/05-rehber.webp" alt="CodeLatch kullanım ve kural rehberi" loading="lazy">
+            </div>
+
+            <p><strong>Sunucu sürümü:</strong> GitHub ile giriş yapıp yalnızca sahibi ya da yöneticisi olunan repoları tarama ve yanlış alarm bildirimlerinin yönetim paneline düşmesi sunucu sürümünde çalışır. Yayındaki web sürümü bilgisayardan klasör taraması yapar.</p>
+
+            <h3>Kullanılan Teknolojiler</h3>
+            <ul class="tech-list">
+                <li>TypeScript</li>
+                <li>Next.js</li>
+                <li>React</li>
+                <li>Tailwind CSS</li>
+                <li>PostgreSQL (Drizzle ORM)</li>
+                <li>GitHub App</li>
+                <li>Firebase Hosting</li>
+            </ul>
+        `
     }
 };
 
@@ -450,7 +510,8 @@ const projectLinks = {
     'cardwars': { repo: 'https://github.com/osmnnuri/SM-CardWars-Demo---Showcase' },
     'notehub': { repo: 'https://github.com/osmnnuri/NoteHub-Showcase' },
     'BlackJack': { repo: 'https://github.com/osmnnuri/Blackjack-Showcase' },
-    'YemekKitabi': { repo: 'https://github.com/osmnnuri/YemekKitabi-Showcase' }
+    'YemekKitabi': { repo: 'https://github.com/osmnnuri/YemekKitabi-Showcase' },
+    'CodeLatch': { live: 'https://codelatch-osmnnuri.web.app', liveLabel: 'Uygulamayı aç' }
 };
 
 function linkButtons(links) {

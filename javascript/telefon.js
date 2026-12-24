@@ -77,7 +77,7 @@ const ekranlar = p => {
 const onyukle = (p, n) => gorseller(p).slice(0, n).forEach(g => { new Image().src = g.src; });
 
 /* ---- Telefonun parçaları ---- */
-const taraf = $('.taraf'), yer = $('.yer'), don = $('.don'), arka = $('.arka'), golge = $('.golge'), ek = $('.ekran'), uyg = $('.uyg'), ana = $('#ana'), det = $('#det');
+const taraf = $('.taraf'), yer = $('.yer'), don = $('.don'), arka = $('.don .arka'), golge = $('.golge'), ek = $('.ekran'), uyg = $('.uyg'), ana = $('#ana'), det = $('#det');
 const cubuk = $('.navbar'), izgara = $('#uygulamalar'), liste = $('#featuredList'), alt = $('#projectGrid');
 const dar = () => innerWidth <= 820;
 don.insertAdjacentHTML('afterbegin', cek([...Array(15).keys()], i => cek(['', ' a'], a => `<i class="kat${a}" style="--z:${(i / 14 - .5).toFixed(3)}"></i>`)));
@@ -262,8 +262,30 @@ kur(YEDEK);
 // İlk ekranlar boş görünmesin diye önceden iner; veri tasarrufu açıksa beklenir
 addEventListener('load', () => { if (!navigator.connection?.saveData) setTimeout(() => H.forEach(p => onyukle(p, 1)), 1200); });
 
+/* ---- Açılış: ekranı kaplayan yüzey telefonun arkasıdır; logo yazılınca uzaklaşıp yerine oturur ve telefon döner ---- */
+const acilis = async () => {
+    const perde = $('.acilis'), yuz = $('.arka', perde), logo = $('.ony', perde), bekle = ms => new Promise(r => setTimeout(r, ms));
+    const bitir = () => { perde.remove(); delete document.documentElement.dataset.acilis; yonel(360); };
+    $('.ony', arka).classList.remove('yaz');
+    if (getComputedStyle(perde).visibility === 'hidden') return bitir(); // betik çok geç indi, perde kendiliğinden kalktı
+    perde.style.animation = 'none';
+    perde.addEventListener('wheel', e => e.preventDefault(), { passive: false });
+    // Dokunma, tuş ya da tekerlek beklemeyi keser. Yazı tipi beklenir ki telefonun yeri sonradan kaymasın
+    const gec = new Promise(r => ['pointerdown', 'keydown', 'wheel'].forEach(t => addEventListener(t, r, { once: true })));
+    const yazildi = logo.getAnimations({ subtree: true }).map(a => a.finished.catch(() => { }));
+    await Promise.race([gec, Promise.all([...yazildi, Promise.race([document.fonts.ready, bekle(1500)])])]);
+    const b = yuz.getBoundingClientRect(), s = arka.getBoundingClientRect(), sure = { duration: 760, easing: 'cubic-bezier(.65,0,.15,1)', fill: 'forwards' };
+    if (s.top > innerHeight - 80 || s.bottom < 80) await perde.animate({ opacity: 0 }, { ...sure, duration: 250 }).finished; // sayfa ortasında yenilendi
+    else {
+        logo.animate({ scale: [getComputedStyle(logo).scale, 1] }, sure); $('.mercek', perde).animate({ opacity: [0, 1] }, sure);
+        await yuz.animate({ transform: ['none', `translate(${s.left - b.left}px,${s.top - b.top}px) scale(${s.width / b.width})`] }, sure).finished;
+    }
+    bitir();
+};
+
 if (!sakin) {
-    ek.classList.add('uyku'); giris = setTimeout(() => yonel(360), 1450);
+    ek.classList.add('uyku');
+    if ('acilis' in document.documentElement.dataset) acilis(); else giris = setTimeout(() => yonel(360), 1450);
     addEventListener('scroll', kaydir, { passive: true }); addEventListener('resize', kaydir);
 }
 cizdir();

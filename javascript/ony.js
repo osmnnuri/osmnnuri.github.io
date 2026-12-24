@@ -33,7 +33,7 @@
         mark.classList.add('yaz');
         mark.lastElementChild.addEventListener('animationend', () => mark.classList.remove('yaz'), { once: true });
     };
-    write();
+    if (!('acilis' in root.dataset)) write(); // açılış animasyonunda logo zaten yazılıyor
     mark.parentElement.addEventListener('pointerenter', write);
 
     // --- Ryu, bildirim, kopyalama ---

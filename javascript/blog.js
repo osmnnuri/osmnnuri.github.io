@@ -2,22 +2,6 @@
 const esc = window.escapeHtml;
 const KINDS = { yazi: "Yazı", rapor: "Rapor", not: "Not" };
 
-// --- Mobil menü ---
-(() => {
-    const hamburger = document.getElementById("hamburger");
-    const navLinks = document.getElementById("navLinks");
-    const overlay = document.getElementById("navOverlay");
-    if (!hamburger || !navLinks || !overlay) return;
-    const toggle = (open) => {
-        [hamburger, navLinks, overlay].forEach(el => el.classList.toggle("active", open));
-        hamburger.setAttribute("aria-expanded", String(open));
-        document.body.style.overflow = open ? "hidden" : "";
-    };
-    hamburger.addEventListener("click", () => toggle(!navLinks.classList.contains("active")));
-    overlay.addEventListener("click", () => toggle(false));
-    navLinks.querySelectorAll("a").forEach(a => a.addEventListener("click", () => toggle(false)));
-})();
-
 function metaLine(post) {
     return `<div class="meta"><span class="year">${KINDS[post.kind] || "Yazı"}</span><span>${window.formatDateTr(post.published_at)}</span>${post.reading_minutes ? `<span>${post.reading_minutes} dk okuma</span>` : ""}</div>`;
 }
@@ -53,7 +37,7 @@ async function initList() {
                 </div>
             </a>`).join("");
         empty.hidden = shown.length > 0;
-        empty.textContent = posts.length ? "Bu filtreye uyan yazı yok." : "Henüz yayınlanmış bir yazı yok. Yakında burada olacak.";
+        empty.innerHTML = `<div class="empty">${ony.ryu()}<p>${posts.length ? "Bu filtreye uyan yazı yok." : "Henüz yayınlanmış bir yazı yok. Yakında burada olacak."}</p></div>`;
     };
 
     buttons.forEach(b => b.addEventListener("click", () => {
@@ -64,11 +48,12 @@ async function initList() {
     search.addEventListener("input", render);
 
     empty.hidden = false;
+    empty.innerHTML = ony.loader();
     try {
         posts = await window.sbGet("posts?select=slug,title,excerpt,kind,tags,cover_url,published_at,reading_minutes,file_name&status=eq.published&order=published_at.desc");
         render();
     } catch {
-        empty.textContent = "Yazılar şu anda yüklenemedi. Lütfen biraz sonra tekrar deneyin.";
+        empty.innerHTML = `<div class="empty">${ony.ryu()}<p>Yazılar şu anda yüklenemedi. Lütfen biraz sonra tekrar deneyin.</p></div>`;
     }
 }
 
@@ -89,7 +74,8 @@ function renderBody(post) {
 async function initPost() {
     const article = document.getElementById("postArticle");
     const slug = new URLSearchParams(location.search).get("s");
-    const fail = (msg) => { article.innerHTML = `<p class="blog-empty">${msg}</p>`; };
+    article.innerHTML = ony.loader();
+    const fail = (msg) => { article.innerHTML = `<div class="empty">${ony.ryu()}<p>${msg}</p></div>`; };
     if (!slug) return fail("Yazı bulunamadı.");
 
     let post;

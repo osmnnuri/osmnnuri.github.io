@@ -457,7 +457,7 @@ function linkButtons(links) {
     if (!links) return "";
     let html = "";
     if (links.live) html += `<a class="btn primary" href="${links.live}" target="_blank" rel="noopener">${links.liveLabel || "Canlı siteyi aç"} &nearr;</a>`;
-    if (links.repo) html += `<a class="btn" href="${links.repo}" target="_blank" rel="noopener"><img src="görseller/icons/icons8-github-50.png" alt="">GitHub'da incele</a>`;
+    if (links.repo) html += `<a class="btn" href="${links.repo}" target="_blank" rel="noopener">GitHub'da incele</a>`;
     return `<div class="modal-links">${html}</div>`;
 }
 
@@ -465,13 +465,13 @@ function openProject(id) {
     const data = projectData[id];
 
     if (data) {
-        showModal(`<h2 id="modal-title">${data.title}</h2>${data.content}${linkButtons(projectLinks[id])}`);
+        showModal(`<h2 id="modal-title">${data.title}</h2>${data.content}${linkButtons(projectLinks[id])}`, window.telefon?.zemin(id));
     }
 }
 
 let lastFocused = null;
 
-function showModal(html) {
+function showModal(html, color) {
     const modal = document.getElementById("projectModal");
     const body = document.getElementById("modal-body");
     const content = modal.querySelector(".modal-content");
@@ -483,9 +483,12 @@ function showModal(html) {
         modal.setAttribute("aria-labelledby", "modal-title");
     }
     content.scrollTop = 0;
+    content.style.cssText = color ? `--mr:${color}` : "";
     modal.classList.add("show");
     modal.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden"; // Modal açıkken arka plan kaymasın
+    // Modal açıkken arka plan kaymasın; kaydırma çubuğunun yeri boş kalsın ki sayfa oynamasın
+    document.body.style.paddingRight = window.innerWidth - document.documentElement.clientWidth + "px";
+    document.body.style.overflow = "hidden";
     content.focus({ preventScroll: true });
 }
 
@@ -494,15 +497,18 @@ function closeModal() {
     if (!modal.classList.contains("show")) return;
     modal.classList.remove("show");
     modal.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = ""; // Kaydırmayı geri aç
+    document.body.style.overflow = document.body.style.paddingRight = ""; // Kaydırmayı geri aç
     if (lastFocused && lastFocused.focus) lastFocused.focus({ preventScroll: true });
 }
 
 document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeModal();
+    const modal = document.getElementById("projectModal");
+    // Önce açık pencere, pencere yoksa telefonda açık olan uygulama kapanır
+    if (event.key === "Escape") {
+        if (modal.classList.contains("show")) closeModal(); else window.telefon?.kapat();
+    }
 
     // Modal açıkken Tab tuşu pencerenin içinde dolaşsın
-    const modal = document.getElementById("projectModal");
     if (event.key !== "Tab" || !modal.classList.contains("show")) return;
     const focusables = [...modal.querySelectorAll("button, a[href], [tabindex]:not([tabindex='-1'])")];
     if (!focusables.length) return;
@@ -534,64 +540,6 @@ window.onclick = (event) => {
     if (event.target == modal) closeModal();
 };
 
-// Kartlar klavyeyle de açılabilsin (Enter / Boşluk)
-document.addEventListener("keydown", (event) => {
-    const card = event.target.closest && event.target.closest(".project-card");
-    if (!card || event.target !== card || (event.key !== "Enter" && event.key !== " ")) return;
-    event.preventDefault();
-    card.click();
-});
-
-// Veritabanından çizilen kartlar data-open niteliğiyle açılır
-document.addEventListener("click", (event) => {
-    const card = event.target.closest(".project-card[data-open]");
-    if (card) openProject(card.dataset.open);
-});
-
-// --- Hamburger Menü (Mobil Navigasyon) ---
-const hamburger = document.getElementById("hamburger");
-const navLinks = document.getElementById("navLinks");
-const navOverlay = document.getElementById("navOverlay");
-
-function openMenu() {
-    hamburger.classList.add("active");
-    navLinks.classList.add("active");
-    navOverlay.classList.add("active");
-    hamburger.setAttribute("aria-expanded", "true");
-    document.body.style.overflow = "hidden";
-}
-
-function closeMenu() {
-    if (!navLinks.classList.contains("active")) return; // menü kapalıyken modalın kaydırma kilidine dokunma
-    hamburger.classList.remove("active");
-    navLinks.classList.remove("active");
-    navOverlay.classList.remove("active");
-    hamburger.setAttribute("aria-expanded", "false");
-    document.body.style.overflow = "";
-}
-
-if (hamburger && navLinks && navOverlay) {
-    hamburger.addEventListener("click", () => {
-        const isOpen = navLinks.classList.contains("active");
-        isOpen ? closeMenu() : openMenu();
-    });
-
-    // Bir linke tıklandığında menüyü otomatik kapat
-    navLinks.querySelectorAll("a").forEach(link => {
-        link.addEventListener("click", closeMenu);
-    });
-
-    // Menü dışına (overlay'e) tıklandığında kapat
-    navOverlay.addEventListener("click", closeMenu);
-
-    // Ekran boyutu masaüstüne dönerse menüyü sıfırla
-    window.addEventListener("resize", () => {
-        if (window.innerWidth > 700) {
-            closeMenu();
-        }
-    });
-}
-
 // --- Bölüm linkleri: adres çubuğuna #bolum eklemeden kaydır ---
 document.addEventListener("click", (event) => {
     const link = event.target.closest('a[href^="#"]');
@@ -599,12 +547,17 @@ document.addEventListener("click", (event) => {
     const target = document.getElementById(link.getAttribute("href").slice(1));
     if (!target) return;
     event.preventDefault();
+    if (target.id === "projects") window.telefon?.goster();
     target.scrollIntoView(); // scroll-behavior ve scroll-padding-top CSS'ten gelir
 });
 
-// Sayfa #bolum ile açıldıysa adresi temizle (konum korunur)
+// Sayfa #bolum ile açıldıysa adresi temizle ve o bölüme in (görseller yüklenince bir kez daha)
 if (window.location.hash) {
+    const target = document.getElementById(window.location.hash.slice(1));
     history.replaceState(null, "", window.location.pathname + window.location.search);
+    const jump = () => target?.scrollIntoView({ behavior: "instant" });
+    jump();
+    window.addEventListener("load", jump, { once: true });
 }
 
 // --- Etkileşimli terminal ---
@@ -625,7 +578,7 @@ const termOutputs = {
         <p><button type="button" onclick="openProject('AetherWorld')">→ Aether World</button> <span class="dim">Flutter · Oyun</span></p>
         <p><button type="button" onclick="openProject('DevTrack')">→ DevTrack</button> <span class="dim">Kotlin · Compose</span></p>
         <p><button type="button" onclick="openProject('Yasarlar24')">→ Yaşarlar 24</button> <span class="dim">Web</span></p>
-        <p><a href="#projects">13 projenin tümünü gör ↓</a></p>`,
+        <p><a href="#projects">14 projenin tümü telefonda ↑</a></p>`,
     guvenlik: `<p><span class="key">çalışma</span> Uygulama güvenliği</p>
         <p><span class="key">çalışma</span> Bilgisayar ağları / iletişimi</p>
         <p><span class="key">görev</span> Siber Güvenlik Topluluğu Ar-Ge Başkanı</p>
@@ -669,60 +622,31 @@ function runCommand(cmd) {
 }
 
 termButtons.forEach(button => button.addEventListener("click", () => runCommand(button.dataset.cmd)));
-runCommand("hakkimda");
+if ("IntersectionObserver" in window) {
+    const terminalObserver = new IntersectionObserver(entries => {
+        if (!entries[0].isIntersecting) return;
+        if (!termRun) runCommand("hakkimda");
+        terminalObserver.disconnect();
+    });
+    terminalObserver.observe(document.getElementById("terminal"));
+} else runCommand("hakkimda");
 
 // --- Proje türü filtresi ---
 const filterButtons = document.querySelectorAll(".filters button");
+function applyFilter() {
+    const type = document.querySelector('.filters [aria-pressed="true"]').dataset.filter;
+    document.querySelectorAll("#projectGrid [data-type]").forEach(row => { row.hidden = type !== "all" && row.dataset.type !== type; });
+}
 filterButtons.forEach(button => {
     button.addEventListener("click", () => {
         filterButtons.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
-        document.querySelectorAll(".p-card").forEach(card => {
-            card.hidden = button.dataset.filter !== "all" && card.dataset.type !== button.dataset.filter;
-        });
+        applyFilter();
     });
 });
 
-// --- Kartlarda imleci izleyen eğim ve ışık (yalnızca fareyle) ---
-const canTilt = !reduceMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-function bindTilt(card) {
-    if (!canTilt) return;
-    {
-        const maxTilt = card.classList.contains("feature") ? 2.5 : 6;
-        card.addEventListener("pointermove", (event) => {
-            const rect = card.getBoundingClientRect();
-            const x = (event.clientX - rect.left) / rect.width;
-            const y = (event.clientY - rect.top) / rect.height;
-            card.style.setProperty("--mx", `${x * 100}%`);
-            card.style.setProperty("--my", `${y * 100}%`);
-            card.style.transform = `perspective(1000px) rotateX(${(0.5 - y) * maxTilt}deg) rotateY(${(x - 0.5) * maxTilt}deg)`;
-        });
-        card.addEventListener("pointerleave", () => { card.style.transform = ""; });
-    }
-}
-
-document.querySelectorAll(".project-card").forEach(bindTilt);
-
-let revealObserver = null;
-
-function observeReveal(el) {
-    if (revealObserver) revealObserver.observe(el);
-    else el.classList.add("in");
-}
-
 if ("IntersectionObserver" in window) {
-    // --- Kaydırınca görünme ---
-    revealObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (!entry.isIntersecting) return;
-            entry.target.classList.add("in");
-            revealObserver.unobserve(entry.target);
-        });
-    }, { threshold: 0.1 });
-    document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
-
     // --- Menüde bulunulan bölümü vurgula ---
-    const navAnchors = document.querySelectorAll(".nav-links a:not(.nav-btn)");
+    const navAnchors = document.querySelectorAll(".nav-links a");
     const sectionObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (!entry.isIntersecting) return;
@@ -731,51 +655,11 @@ if ("IntersectionObserver" in window) {
     }, { rootMargin: "-45% 0px -50% 0px" });
     document.querySelectorAll("main section[id]").forEach(section => sectionObserver.observe(section));
     window.sectionObserver = sectionObserver;
-} else {
-    document.querySelectorAll(".reveal").forEach(el => el.classList.add("in"));
 }
 
 // --- Projeler ve blog: admin panelinden yönetilen içerik (Supabase) ---
-// Veritabanına ulaşılamazsa sayfadaki statik kartlar ve yukarıdaki projectData kullanılmaya devam eder.
+// Veritabanına ulaşılamazsa telefon.js içindeki YEDEK ve yukarıdaki projectData kullanılmaya devam eder.
 const esc = window.escapeHtml;
-
-function coverImages(p, limit) {
-    return (p.cover_images || []).slice(0, limit).map(img =>
-        `<img src="${esc(img.src)}" alt="${esc(img.alt || "")}" loading="lazy"${img.width ? ` width="${img.width}" height="${img.height}"` : ""}>`
-    ).join("");
-}
-
-function tagsHtml(tags) {
-    return `<div class="tags">${(tags || []).map(t => `<span>${esc(t)}</span>`).join("")}</div>`;
-}
-
-function featureCard(p) {
-    const highlights = (p.highlights || []).length ? `<ul>${p.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : "";
-    return `<article class="feature project-card reveal" data-open="${esc(p.id)}" role="button" tabindex="0">
-        <div class="feature-media${p.cover_kind === "landscape" ? " web" : ""}">${coverImages(p, p.cover_kind === "landscape" ? 1 : 3)}</div>
-        <div class="feature-body">
-            <div class="meta"><span class="year">${esc(p.year)}</span><span class="type">${esc(p.type_label)}</span></div>
-            <h3>${esc(p.title)}</h3>
-            <p>${esc(p.summary)}</p>
-            ${highlights}
-            ${tagsHtml(p.tags)}
-            <span class="more">Detayları gör &rarr;</span>
-        </div>
-    </article>`;
-}
-
-function gridCard(p) {
-    const cover = p.cover_kind === "landscape" ? "" : ` ${p.cover_kind}`;
-    return `<article class="p-card project-card reveal" data-type="${esc(p.category)}" data-open="${esc(p.id)}" role="button" tabindex="0">
-        <div class="p-cover${cover}">${coverImages(p, 1)}</div>
-        <div class="p-body">
-            <div class="meta"><span class="year">${esc(p.year)}</span><span class="type">${esc(p.type_label)}</span></div>
-            <h4>${esc(p.title)}</h4>
-            <p>${esc(p.summary)}</p>
-            ${tagsHtml(p.tags)}
-        </div>
-    </article>`;
-}
 
 async function loadProjects() {
     let rows;
@@ -786,13 +670,6 @@ async function loadProjects() {
     }
     if (!Array.isArray(rows) || !rows.length) return;
 
-    const featured = rows.filter(p => p.featured);
-    const others = rows.filter(p => !p.featured);
-    const featuredList = document.getElementById("featuredList");
-    const grid = document.getElementById("projectGrid");
-    featuredList.innerHTML = featured.map(featureCard).join("");
-    grid.innerHTML = others.map(gridCard).join("");
-
     Object.keys(projectData).forEach(k => delete projectData[k]);
     Object.keys(projectLinks).forEach(k => delete projectLinks[k]);
     rows.forEach(p => {
@@ -800,23 +677,15 @@ async function loadProjects() {
         if (p.repo_url || p.live_url) projectLinks[p.id] = { repo: p.repo_url, live: p.live_url, liveLabel: p.live_label };
     });
 
-    // Seçili filtreyi koru
-    const active = document.querySelector('.filters button[aria-pressed="true"]');
-    if (active && active.dataset.filter !== "all") {
-        grid.querySelectorAll(".p-card").forEach(card => { card.hidden = card.dataset.type !== active.dataset.filter; });
-    }
-
-    document.querySelectorAll("#featuredList .project-card, #projectGrid .project-card").forEach(card => {
-        bindTilt(card);
-        observeReveal(card);
-    });
+    window.telefon?.kur(rows);
+    applyFilter(); // Seçili filtreyi koru
 
     const count = document.getElementById("projectCount");
     if (count) count.textContent = rows.length;
 
     termOutputs.projeler = `<p>Öne çıkan projeler (açmak için tıklayın):</p>
-        ${featured.map(p => `<p><button type="button" onclick="openProject('${p.id}')">→ ${esc(p.title)}</button> <span class="dim">${esc((p.tags || []).slice(0, 2).join(" · "))}</span></p>`).join("")}
-        <p><a href="#projects">${rows.length} projenin tümünü gör ↓</a></p>`;
+        ${rows.filter(p => p.featured).map(p => `<p><button type="button" onclick="openProject('${p.id}')">→ ${esc(p.title)}</button> <span class="dim">${esc((p.tags || []).slice(0, 2).join(" · "))}</span></p>`).join("")}
+        <p><a href="#projects">${rows.length} projenin tümü telefonda ↑</a></p>`;
 }
 
 const POST_KINDS = { yazi: "Yazı", rapor: "Rapor", not: "Not" };
@@ -829,11 +698,11 @@ async function loadBlogPreview() {
     try {
         posts = await window.sbGet("posts?select=slug,title,excerpt,kind,cover_url,published_at,reading_minutes,file_name&status=eq.published&order=published_at.desc&limit=3");
     } catch {
-        return; // "Yakında" kartı kalır
+        return; // sayfadaki açıklama kalır
     }
     if (!posts.length) return;
     list.innerHTML = posts.map(post => `
-        <a class="post-card reveal" href="blog/yazi.html?s=${encodeURIComponent(post.slug)}">
+        <a class="post-card" href="blog/yazi.html?s=${encodeURIComponent(post.slug)}">
             ${post.cover_url ? `<img src="${esc(post.cover_url)}" alt="" loading="lazy">` : ""}
             <div class="post-card-body">
                 <div class="meta"><span class="year">${POST_KINDS[post.kind] || "Yazı"}</span><span>${window.formatDateTr(post.published_at)}</span>${post.reading_minutes ? `<span>${post.reading_minutes} dk okuma</span>` : ""}</div>
@@ -842,7 +711,7 @@ async function loadBlogPreview() {
                 ${post.file_name ? `<span class="post-file">Ek: ${esc(post.file_name)}</span>` : ""}
             </div>
         </a>`).join("");
-    list.querySelectorAll(".reveal").forEach(observeReveal);
+
 }
 
 loadProjects();

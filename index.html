@@ -11,182 +11,87 @@
     <meta property="og:url" content="https://osmnnuri.github.io/">
     <meta property="og:title" content="Osman Nuri Yaşar | Mobil Uygulama Geliştirici">
     <meta property="og:description" content="Kotlin ve Flutter ile mobil uygulamalar geliştiren Bilgisayar Mühendisliği öğrencisi. Projeler, deneyim ve iletişim.">
-    <meta property="og:image" content="https://osmnnuri.github.io/g%C3%B6rseller/og/og-kapak.jpg">
+    <meta property="og:image" content="https://osmnnuri.github.io/g%C3%B6rseller/og/og-banner.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="DersAsistanım, Finans Defteri ve Aether World uygulamalarından ekranlar">
+    <meta property="og:image:alt" content="Osman Nuri Yaşar, mobil uygulama geliştirici">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="https://osmnnuri.github.io/g%C3%B6rseller/og/og-kapak.jpg">
-    <link rel="icon" type="image/png" href="görseller/icons/favicon.png">
+    <meta name="twitter:image" content="https://osmnnuri.github.io/g%C3%B6rseller/og/og-banner.jpg">
+    <link rel="icon" type="image/png" sizes="64x64" href="görseller/logo/ony-simge-64.png">
+    <link rel="icon" type="image/svg+xml" href="görseller/logo/ony-simge.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@1,9..144,300..700,100&family=Figtree:ital,wght@0,400..700;1,400..700&display=swap">
-    <link rel="stylesheet" href="style.css?v=15">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..600&display=swap">
+    <meta name="theme-color" content="#101315">
+    <script>try{var t=localStorage.getItem('ony-tema');document.documentElement.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch{document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.querySelector('meta[name="theme-color"]').content=document.documentElement.dataset.theme==='dark'?'#101315':'#ffffff';</script>
+    <link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Ana menü">
         <div class="wrap">
-            <a href="#top" class="logo">ONY</a>
-            <button class="hamburger" id="hamburger" aria-label="Menüyü Aç/Kapat" aria-expanded="false" aria-controls="navLinks">
-                <span></span><span></span><span></span>
-            </button>
-            <ul class="nav-links" id="navLinks">
+            <a href="#top" class="logo" aria-label="ony, ana sayfa"><svg class="ony" aria-hidden="true" viewBox="0 0 238 122"><circle cx="40" cy="40" r="30" pathLength="1" transform="rotate(-60 40 40)"/><path pathLength="1" d="M108 80V40A30 30 0 0 1 168 40A30 30 0 0 0 228 40V0V82A30 30 0 0 1 198 112H188"/></svg></a>
+            <ul class="nav-links">
                 <li><a href="#projects">Projeler</a></li>
                 <li><a href="#about">Hakkımda</a></li>
-                <li><a href="#experience">Deneyim &amp; Eğitim</a></li>
+                <li class="genis"><a href="#experience">Yolculuk</a></li>
                 <li><a href="#blog">Blog</a></li>
-                <li><a href="#contact" class="nav-btn">İletişim</a></li>
+                <li class="genis"><a href="#contact">İletişim</a></li>
             </ul>
+            <button class="theme" type="button" data-tema aria-label="Gece temasına geç"><svg aria-hidden="true" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 1.5a9.5 9.5 0 0 1 0 19z" fill="currentColor"/></svg></button>
         </div>
     </nav>
-    <div class="nav-overlay" id="navOverlay"></div>
 
-    <main id="top">
-        <!-- ===== HERO ===== -->
-        <header class="hero">
-            <div class="wrap hero-main">
-                <div>
-                    <p class="eyebrow">Bilgisayar Mühendisliği Öğrencisi · İnönü Üniversitesi</p>
-                    <h1>Osman Nuri Yaşar<br><span>Mobil uygulama geliştirici.</span></h1>
-                    <p class="lead">Kotlin, Jetpack Compose ve Flutter ile fikirden yayına uçtan uca mobil uygulamalar geliştiriyorum. Gerçek işletmeler için web siteleri üretiyor, siber güvenlik topluluğunda Ar-Ge çalışmalarını yürütüyorum.</p>
+    <main>
+        <!-- ===== İLK EKRAN: telefon ===== -->
+        <section class="sahne" id="top">
+            <div class="yazi">
+                <div class="hal ana" id="ana">
+                    <h1>Osman&nbsp;Nuri Yaşar</h1>
+                    <p>Kotlin, Jetpack Compose ve Flutter ile fikirden yayına uçtan uca mobil uygulamalar geliştiriyorum.</p>
                     <div class="hero-actions">
-                        <a href="#projects" class="btn primary">Projelerimi Gör</a>
-                        <a href="cv/kaynak/Osman-Nuri-Yasar-Ozgecmis-TR.html" target="_blank" rel="noopener" class="btn">Özgeçmiş</a>
-                        <a href="https://github.com/osmnnuri" target="_blank" rel="noopener" class="btn"><img src="görseller/icons/icons8-github-50.png" alt="" width="50" height="50">GitHub</a>
-                        <a href="https://www.linkedin.com/in/osman-nuri-yaşar-59901a324/" target="_blank" rel="noopener" class="btn"><img src="görseller/icons/icons8-linkedin-50.png" alt="" width="50" height="50">LinkedIn</a>
+                        <a class="btn primary" href="cv/kaynak/Osman-Nuri-Yasar-Ozgecmis-TR.html" target="_blank" rel="noopener">Özgeçmiş</a>
+                        <a class="btn" href="#contact">İletişim</a>
+                    </div>
+                    <ul class="ad" id="featuredList"><li><button type="button" data-k="FinansDefteri"><span class="ik" style="--r:#1450ad"><img src="görseller/simge/finans-defteri.webp" alt="" width="96" height="96"></span><b>Finans Defteri</b><span>Mobil Uygulama</span></button></li><li><button type="button" data-k="DersAsistanim"><span class="ik" style="--r:#d3f3ec"><img src="görseller/simge/dersasistanim.webp" alt="" width="96" height="96"></span><b>DersAsistanım</b><span>Mobil Uygulama, PWA</span></button></li><li><button type="button" data-k="AetherWorld"><span class="ik" style="--r:#2b1a4a"><img src="görseller/simge/aether-world.webp" alt="" width="96" height="96"></span><b>Aether World</b><span>Mobil Oyun</span></button></li><li><button type="button" data-k="DevTrack"><span class="ik" style="--r:#8b45e8"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 3-3M12 8h8M4 16l2 2 3-3M12 17h8"></path></svg></span><b>DevTrack</b><span>Mobil Uygulama</span></button></li><li><button type="button" data-k="Yasarlar24"><span class="ik" style="--r:#c4161c"><b>24</b></span><b>Yaşarlar 24</b><span>Web</span></button></li></ul>
+                </div>
+                <div class="hal det" id="det" inert></div>
+                <p class="gizli" aria-live="polite" id="duyuru"></p>
+            </div>
+            <div class="taraf" id="projects">
+                <div class="yer">
+                    <div class="golge"></div>
+                    <div class="don">
+                        <i class="yan"></i><i class="yan sag"></i><i class="tus"></i><i class="tus b"></i>
+                        <div class="tel"><div class="cam"><div class="ekran">
+                            <div class="duvar"><svg class="ony" aria-hidden="true" viewBox="0 0 238 122"><circle cx="40" cy="40" r="30" pathLength="1" transform="rotate(-60 40 40)"/><path pathLength="1" d="M108 80V40A30 30 0 0 1 168 40A30 30 0 0 0 228 40V0V82A30 30 0 0 1 198 112H188"/></svg></div>
+                            <div class="evi">
+                                <div class="cubuk"><span data-saat></span><span>%100</span></div>
+                                <div class="saat"><span data-saat></span><small data-gun></small></div>
+                                <div class="grup" id="uygulamalar"></div>
+                                <div class="grup rihtim">
+                                    <span class="soz" role="status">Bir uygulamaya dokun, açayım.</span>
+                                    <button type="button" class="ryu" aria-label="Ryu, bir ipucu daha ver"><span><img class="bas" src="görseller/ryu/ryu-bas.webp" alt="" width="358" height="297"></span><img class="pati" src="görseller/ryu/ryu-pati.webp" alt="" width="358" height="65"></button>
+                                    <a class="sim" href="cv/kaynak/Osman-Nuri-Yasar-Ozgecmis-TR.html" target="_blank" rel="noopener" aria-label="Özgeçmiş"><span class="ik"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg></span></a>
+                                    <a class="sim" href="https://github.com/osmnnuri" target="_blank" rel="noopener" aria-label="GitHub"><span class="ik"><svg viewBox="0 0 24 24"><path class="dolu" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.610-4.042-1.610C4.422 18.07 3.633 17.7 3.633 17.700c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.760-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.310.465-2.38 1.235-3.220-.135-.303-.540-1.523.105-3.176 0 0 1.005-.322 3.3 1.230.960-.267 1.980-.399 3-.405 1.020.006 2.040.138 3 .405 2.280-1.552 3.285-1.23 3.285-1.230.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.610-2.805 5.625-5.475 5.920.420.360.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.210.690.825.570C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span></a>
+                                    <a class="sim" href="https://www.linkedin.com/in/osman-nuri-yaşar-59901a324/" target="_blank" rel="noopener" aria-label="LinkedIn"><span class="ik"><b>in</b></span></a>
+                                    <a class="sim" href="#contact" aria-label="İletişim"><span class="ik"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg></span></a>
+                                </div>
+                            </div>
+                            <div class="uyg"></div>
+                        </div></div></div>
+                        <div class="arka"><div class="mercek"><i></i><i></i><i></i></div><svg class="ony yaz" aria-hidden="true" viewBox="0 0 238 122"><circle cx="40" cy="40" r="30" pathLength="1" transform="rotate(-60 40 40)"/><path pathLength="1" d="M108 80V40A30 30 0 0 1 168 40A30 30 0 0 0 228 40V0V82A30 30 0 0 1 198 112H188"/></svg></div>
                     </div>
                 </div>
-                <div class="code-card terminal" id="terminal">
-                    <div class="code-bar"><i></i><i></i><i></i><span>ony@portfolyo: ~</span></div>
-                    <div class="term-screen" id="termScreen" aria-live="polite"></div>
-                    <div class="term-cmds" role="group" aria-label="Terminal komutları">
-                        <button type="button" data-cmd="hakkimda">hakkimda</button>
-                        <button type="button" data-cmd="yetenekler">yetenekler</button>
-                        <button type="button" data-cmd="projeler">projeler</button>
-                        <button type="button" data-cmd="guvenlik">guvenlik</button>
-                        <button type="button" data-cmd="iletisim">iletisim</button>
-                    </div>
-                </div>
+                <button type="button" class="cevir" aria-label="Telefonu çevir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3.5v4.6h-4.6"/></svg><span>Çevir</span></button>
             </div>
-            <div class="wrap">
-                <ul class="stats">
-                    <li><strong id="projectCount">13</strong><span>tamamlanan proje</span></li>
-                    <li><strong>2</strong><span>INUFEST proje sunumu</span></li>
-                    <li><strong>6</strong><span>programlama dili</span></li>
-                </ul>
-            </div>
-        </header>
+        </section>
 
-        <!-- ===== PROJELER ===== -->
-        <section id="projects">
-            <div class="wrap">
-                <div class="section-head reveal">
-                    <p class="eyebrow">Projeler</p>
-                    <h2>Öne çıkan çalışmalar</h2>
-                    <p>Detayları, ekran görüntülerini ve kullanılan teknolojileri görmek için bir projeye tıklayın.</p>
-                </div>
-
-                <div class="featured" id="featuredList">
-                    <article class="feature project-card reveal" onclick="openProject('FinansDefteri')" role="button" tabindex="0">
-                        <div class="feature-media">
-                            <img src="görseller/finansDefteri/04-ana-ekran.webp" alt="Finans Defteri ana ekran" loading="lazy" width="1080" height="2400">
-                            <img src="görseller/finansDefteri/13-koyu-ana-ekran.webp" alt="Finans Defteri koyu tema" loading="lazy" width="1080" height="2400">
-                        </div>
-                        <div class="feature-body">
-                            <div class="meta"><span class="year">2026</span><span class="type">Mobil Uygulama</span></div>
-                            <h3>Finans Defteri</h3>
-                            <p>Kayıt tutmayı zahmetsiz hale getiren kişisel finans uygulaması.</p>
-                            <ul>
-                                <li>Sesle, ekran görüntüsüyle veya elle işlem ekleme</li>
-                                <li>Aylık rapor, PDF çıktısı, bütçe ve hatırlatıcılar</li>
-                                <li>Çevrimdışı çalışma ve PIN kilidi</li>
-                            </ul>
-                            <div class="tags"><span>Flutter</span><span>Dart</span><span>Firebase</span><span>Firestore</span><span>PWA</span></div>
-                            <span class="more">Detayları gör &rarr;</span>
-                        </div>
-                    </article>
-
-                    <article class="feature project-card reveal" onclick="openProject('DersAsistanim')" role="button" tabindex="0">
-                        <div class="feature-media">
-                            <img src="görseller/dersAsistanim/01-ana-sayfa.webp" alt="DersAsistanım ana sayfa ve maskot asistan" loading="lazy" width="1080" height="2400">
-                            <img src="görseller/dersAsistanim/12-yks-puan.webp" alt="DersAsistanım YKS puan hesaplayıcı" loading="lazy" width="1080" height="2400">
-                            <img src="görseller/dersAsistanim/15-ogretmen-paneli.webp" alt="DersAsistanım öğretmen paneli" loading="lazy" width="1080" height="2400">
-                        </div>
-                        <div class="feature-body">
-                            <div class="meta"><span class="year">2026</span><span class="type">Mobil Uygulama · PWA</span></div>
-                            <h3>DersAsistanım</h3>
-                            <p>İlkokul, ortaokul (LGS) ve lise (YKS) öğrencileri için maskotlu ders çalışma asistanı; öğretmeni ve veliyi aynı uygulamada buluşturur.</p>
-                            <ul>
-                                <li>Okul ve koçluk programına göre akıllı haftalık plan</li>
-                                <li>Lisede YKS sayacı, puan hesaplayıcı, deneme ve konu takibi</li>
-                                <li>Öğretmen ve veli hesapları, bulut eşitleme, KVKK uyumu</li>
-                            </ul>
-                            <div class="tags"><span>Flutter</span><span>Dart</span><span>PWA</span><span>Supabase</span><span>PostgreSQL</span></div>
-                            <span class="more">Detayları gör &rarr;</span>
-                        </div>
-                    </article>
-
-                    <article class="feature project-card reveal" onclick="openProject('AetherWorld')" role="button" tabindex="0">
-                        <div class="feature-media">
-                            <img src="görseller/aetherWorld/02-ana-menu.webp" alt="Aether World ana menü" loading="lazy" width="540" height="1199">
-                            <img src="görseller/aetherWorld/04-savas.webp" alt="Aether World savaş ekranı" loading="lazy" width="540" height="1199">
-                            <img src="görseller/aetherWorld/07-deste.webp" alt="Aether World deste ve envanter" loading="lazy" width="540" height="1199">
-                        </div>
-                        <div class="feature-body">
-                            <div class="meta"><span class="year">2026</span><span class="type">Mobil Oyun</span></div>
-                            <h3>Aether World Card Wars</h3>
-                            <p>Desteni kurup ekipmanını kuşandığın, yapay zekâya ya da arkadaşına karşı oynanan, Türkçe, İngilizce ve Çince strateji kart oyunu.</p>
-                            <ul>
-                                <li>100 bölümlük hikâye modu, dallanan yan hikâyeler ve hamleleri puanlayan yapay zekâ rakip</li>
-                                <li>Ekipman, efsun, rütbeye göre kart tasarımları ve 3D sandıklar</li>
-                                <li>Günlük giriş, şans çarkı, antrenman mini oyunları ve arkadaş sistemi</li>
-                                <li>Oda koduyla çevrimiçi maç ve ayrı yönetim paneli</li>
-                            </ul>
-                            <div class="tags"><span>Flutter</span><span>Dart</span><span>Node.js</span><span>Firebase</span><span>Vercel</span><span>Netlify</span></div>
-                            <span class="more">Detayları gör &rarr;</span>
-                        </div>
-                    </article>
-
-                    <article class="feature project-card reveal" onclick="openProject('DevTrack')" role="button" tabindex="0">
-                        <div class="feature-media">
-                            <img src="görseller/devTrack/devTrack_mainScreen.webp" alt="DevTrack ana ekran" loading="lazy" width="361" height="757">
-                            <img src="görseller/devTrack/devTrack_projectdetail.webp" alt="DevTrack proje detayı" loading="lazy" width="365" height="763">
-                            <img src="görseller/devTrack/devTrack_archive.webp" alt="DevTrack arşiv" loading="lazy" width="362" height="761">
-                        </div>
-                        <div class="feature-body">
-                            <div class="meta"><span class="year">2026</span><span class="type">Mobil Uygulama</span></div>
-                            <h3>DevTrack</h3>
-                            <p>Çalışmaları düzenli ve sistematik ilerletmek için tasarlanmış planlayıcı uygulaması.</p>
-                            <ul>
-                                <li>Projeleri görevlere bölme ve ilerleme takibi</li>
-                                <li>Tamamlanan projeleri arşivleme ve yeniden geliştirme</li>
-                            </ul>
-                            <div class="tags"><span>Kotlin</span><span>Compose</span><span>Room</span><span>Firebase</span></div>
-                            <span class="more">Detayları gör &rarr;</span>
-                        </div>
-                    </article>
-
-                    <article class="feature project-card reveal" onclick="openProject('Yasarlar24')" role="button" tabindex="0">
-                        <div class="feature-media web">
-                            <img src="görseller/yasarlar24/yasarlar24anasayfa.webp" alt="Yaşarlar 24 ana sayfa" loading="lazy" width="1400" height="697">
-                        </div>
-                        <div class="feature-body">
-                            <div class="meta"><span class="year">2026</span><span class="type">Web</span></div>
-                            <h3>Yaşarlar 24 Manitou Kiralama</h3>
-                            <p>Gerçek bir işletme için geliştirilen, mobil uyumlu kurumsal web sitesi.</p>
-                            <ul>
-                                <li>Hizmet tanıtımı, bölge bazlı fiyatlar, galeri ve yorumlar</li>
-                                <li>SEO, Search Console ve domain yönetimi</li>
-                            </ul>
-                            <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Firebase Hosting</span><span>SEO</span></div>
-                            <span class="more">Detayları gör &rarr;</span>
-                        </div>
-                    </article>
-                </div>
-
-                <div class="sub-head reveal">
-                    <h3>Diğer projeler</h3>
+        <!-- ===== DİĞER PROJELER ===== -->
+        <section class="bol" id="others">
+            <div class="wrap iki">
+                <div>
+                    <h2>Diğer projeler</h2>
                     <div class="filters" role="group" aria-label="Proje türüne göre filtrele">
                         <button type="button" data-filter="all" aria-pressed="true">Tümü</button>
                         <button type="button" data-filter="app" aria-pressed="false">Mobil Uygulama</button>
@@ -194,247 +99,109 @@
                         <button type="button" data-filter="web" aria-pressed="false">Web</button>
                     </div>
                 </div>
-
-                <div class="project-grid" id="projectGrid">
-                    <article class="p-card project-card reveal" data-type="app" onclick="openProject('MangaApp')" role="button" tabindex="0">
-                        <div class="p-cover phone"><img src="görseller/mangaApp/mangaapp1.webp" alt="" loading="lazy" width="357" height="753"></div>
-                        <div class="p-body">
-                            <div class="meta"><span class="year">2026</span><span class="type">Mobil Uygulama</span></div>
-                            <h4>TrendManga</h4>
-                            <p>Mangaları isim ve puanlarıyla listeleyen, API destekli Compose uygulaması.</p>
-                            <div class="tags"><span>Kotlin</span><span>Compose</span><span>API</span></div>
-                        </div>
-                    </article>
-
-                    <article class="p-card project-card reveal" data-type="game" onclick="openProject('cardwars')" role="button" tabindex="0">
-                        <div class="p-cover phone"><img src="görseller/cardwars/cardwars_menu.webp" alt="" loading="lazy" width="358" height="760"></div>
-                        <div class="p-body">
-                            <div class="meta"><span class="year">2026</span><span class="type">Mobil Oyun</span></div>
-                            <h4>Kart Savaşları (v1.0)</h4>
-                            <p>Aether World'ün ilk hâli: üç kartla yapay zekâya karşı oynanan sıra tabanlı demo.</p>
-                            <div class="tags"><span>Kotlin</span><span>ViewBinding</span><span>Navigation</span></div>
-                        </div>
-                    </article>
-
-                    <article class="p-card project-card reveal" data-type="app" onclick="openProject('notehub')" role="button" tabindex="0">
-                        <div class="p-cover phone"><img src="görseller/noteHub/notehubmain.webp" alt="" loading="lazy" width="377" height="792"></div>
-                        <div class="p-body">
-                            <div class="meta"><span class="year">2025</span><span class="type">Mobil Uygulama</span></div>
-                            <h4>NoteHub</h4>
-                            <p>Plan ve görevleri kaydeden, kaydırarak silme destekli not uygulaması.</p>
-                            <div class="tags"><span>Kotlin</span><span>Room</span><span>RecyclerView</span></div>
-                        </div>
-                    </article>
-
-                    <article class="p-card project-card reveal" data-type="game" onclick="openProject('BlackJack')" role="button" tabindex="0">
-                        <div class="p-cover phone"><img src="görseller/blackjack/blackjackmain.webp" alt="" loading="lazy" width="376" height="822"></div>
-                        <div class="p-body">
-                            <div class="meta"><span class="year">2025</span><span class="type">Mobil Oyun</span></div>
-                            <h4>BlackJack</h4>
-                            <p>Klasik blackjack mantığını mobil cihaza taşıyan kart oyunu.</p>
-                            <div class="tags"><span>Kotlin</span><span>XML</span></div>
-                        </div>
-                    </article>
-
-                    <article class="p-card project-card reveal" data-type="game" onclick="openProject('wordgame')" role="button" tabindex="0">
-                        <div class="p-cover phone"><img src="görseller/kelimeoyunu/kelimeoyunu.webp" alt="" loading="lazy" width="391" height="813"></div>
-                        <div class="p-body">
-                            <div class="meta"><span class="year">2025</span><span class="type">Mobil Oyun</span></div>
-                            <h4>Kelime Oyunu</h4>
-                            <p>Farklı kategorilerdeki kelimeleri tahmin etmeye dayalı kelime oyunu.</p>
-                            <div class="tags"><span>Kotlin</span><span>Room</span></div>
-                        </div>
-                    </article>
-
-                    <article class="p-card project-card reveal" data-type="app" onclick="openProject('YemekKitabi')" role="button" tabindex="0">
-                        <div class="p-cover phone"><img src="görseller/yemekkitabi/yemekkitabi.webp" alt="" loading="lazy" width="395" height="836"></div>
-                        <div class="p-body">
-                            <div class="meta"><span class="year">2025</span><span class="type">Mobil Uygulama</span></div>
-                            <h4>Yemek Kitabı</h4>
-                            <p>Yemekleri tarif ve görselleriyle cihaza kaydeden tarif defteri.</p>
-                            <div class="tags"><span>Kotlin</span><span>Room</span></div>
-                        </div>
-                    </article>
-
-                    <article class="p-card project-card reveal" data-type="app" onclick="openProject('izeka')" role="button" tabindex="0">
-                        <div class="p-cover square"><img src="görseller/IZeka/proje_kapak.webp" alt="" loading="lazy" width="499" height="499"></div>
-                        <div class="p-body">
-                            <div class="meta"><span class="year">2024</span><span class="type">Mobil Uygulama</span></div>
-                            <h4>IZeka</h4>
-                            <p>INUFEST'te sunulan, ekipçe geliştirilen oyunlaştırılmış eğitim platformu.</p>
-                            <div class="tags"><span>Kotlin</span><span>XML</span><span>Local DB</span></div>
-                        </div>
-                    </article>
-
-                    <article class="p-card project-card reveal" data-type="web" onclick="openProject('cafe')" role="button" tabindex="0">
-                        <div class="p-cover"><img src="görseller/Kafe/garson_paneli.webp" alt="" loading="lazy" width="1400" height="718"></div>
-                        <div class="p-body">
-                            <div class="meta"><span class="year">2024</span><span class="type">Web</span></div>
-                            <h4>Kafe Garson-Müşteri Arayüzü</h4>
-                            <p>Garson paneli ve müşteri sipariş menüsünden oluşan web arayüzü.</p>
-                            <div class="tags"><span>HTML</span><span>CSS</span></div>
-                        </div>
-                    </article>
-                </div>
+                <div id="projectGrid"><button type="button" class="satir" data-k="MangaApp" data-type="app"><b>TrendManga</b><span>Mangaları isim ve puanlarıyla listeleyen, API destekli Compose uygulaması.</span><span>2026</span></button><button type="button" class="satir" data-k="cardwars" data-type="game"><b>Kart Savaşları (v1.0)</b><span>Aether World'ün ilk hâli: üç kartla yapay zekâya karşı oynanan sıra tabanlı demo.</span><span>2026</span></button><button type="button" class="satir" data-k="notehub" data-type="app"><b>NoteHub</b><span>Plan ve görevleri kaydeden, kaydırarak silme destekli not uygulaması.</span><span>2025</span></button><button type="button" class="satir" data-k="BlackJack" data-type="game"><b>BlackJack</b><span>Klasik blackjack mantığını mobil cihaza taşıyan kart oyunu.</span><span>2025</span></button><button type="button" class="satir" data-k="wordgame" data-type="game"><b>Kelime Oyunu</b><span>Farklı kategorilerdeki kelimeleri tahmin etmeye dayalı kelime oyunu.</span><span>2025</span></button><button type="button" class="satir" data-k="YemekKitabi" data-type="app"><b>Yemek Kitabı</b><span>Yemekleri tarif ve görselleriyle cihaza kaydeden tarif defteri.</span><span>2025</span></button><button type="button" class="satir" data-k="izeka" data-type="app"><b>IZeka</b><span>INUFEST'te sunulan, ekipçe geliştirilen oyunlaştırılmış eğitim platformu.</span><span>2024</span></button><button type="button" class="satir" data-k="cafe" data-type="web"><b>Kafe Garson-Müşteri Arayüzü</b><span>Garson paneli ve müşteri sipariş menüsünden oluşan web arayüzü.</span><span>2024</span></button><button type="button" class="satir" data-k="CodeLatch" data-type="web"><b>Code Latch</b><span>Vibe Coding ile oluşturulan projelerinizi belli sorgulardan geçirerek sizin bilgisayarınızda tarayan bir web projesi. 0 AI Maliyeti ile birlikte projenizde ki güvenlik açıklarını tespit eder puanlar ve size çözümüyle birlikte raporlar</span><span>2026</span></button></div>
             </div>
         </section>
 
         <!-- ===== HAKKIMDA ===== -->
-        <section id="about" class="alt">
+        <section class="bol" id="about">
             <div class="wrap">
-                <div class="section-head reveal">
-                    <p class="eyebrow">Hakkımda</p>
-                    <h2>Kısaca ben</h2>
+                <div class="ben">
+                    <div>
+                        <h2>Hakkımda</h2>
+                        <p>İnönü Üniversitesi Bilgisayar Mühendisliği öğrencisiyim. Kendimi tek bir alanla sınırlamayan, çok yönlü bir geliştiriciyim.</p>
+                        <p>En deneyimli olduğum alan mobil uygulama geliştirme. Bunun yanında web projeleri geliştiriyor, C ve Python ile çalışıyor ve siber güvenlik alanında kendimi geliştiriyorum. Güncel teknolojileri ve yapay zekâ alanındaki gelişmeleri yakından takip ediyorum.</p>
+                        <p>Bugüne kadar <b id="projectCount">14</b> proje tamamladım, INUFEST'te <b>2</b> proje sundum ve <b>6</b> programlama diliyle çalıştım.</p>
+                    </div>
+                    <img src="görseller/images/osman-nuri-yasar.webp" alt="Osman Nuri Yaşar" width="800" height="1000" loading="lazy">
                 </div>
-
-                <div class="about-grid">
-                    <div class="about-text reveal">
-                        <div class="about-intro">
-                            <img src="görseller/images/osmanprofil-kare.webp" alt="Osman Nuri Yaşar" class="avatar" width="480" height="480" loading="lazy">
-                            <div>
-                                <strong class="about-name">Osman Nuri Yaşar</strong>
-                                <span class="about-role">Mobil Uygulama Geliştirici · İnönü Üniversitesi</span>
-                            </div>
-                        </div>
-                        <p>Merhaba, ben <strong>Osman Nuri Yaşar</strong>. İnönü Üniversitesi Bilgisayar Mühendisliği öğrencisiyim. Kendimi tek bir alanla sınırlamayan, <strong>çok yönlü</strong> bir geliştiriciyim.</p>
-                        <p>En deneyimli olduğum alan <strong>mobil uygulama geliştirme</strong>. Bunun yanında web projeleri geliştiriyor, C ve Python ile çalışıyor ve <strong>siber güvenlik</strong> alanında kendimi geliştiriyorum. Güncel teknolojileri ve yapay zekâ alanındaki gelişmeleri yakından takip ediyorum.</p>
-
-                        <ul class="focus-list">
-                            <li><strong>Mobil uygulama ve oyun <em>Uzmanlık</em></strong><span>Kotlin, Jetpack Compose ve Flutter ile Android uygulamaları ve oyun prototipleri</span></li>
-                            <li><strong>Web ve SEO</strong><span>Mobil uyumlu tanıtım siteleri, Search Console ve performans iyileştirme</span></li>
-                            <li><strong>Siber güvenlik <em>Yeni başladım</em></strong><span>Uygulama güvenliği ve bilgisayar ağları / iletişimi üzerine çalışmalar; topluluk Ar-Ge faaliyetleri</span></li>
-                            <li><strong>Arayüz tasarımı</strong><span>Material Design prensipleriyle sade ve kullanıcı dostu ekranlar</span></li>
-                        </ul>
+                <div class="iki">
+                    <h3>Çalışma alanları</h3>
+                    <div>
+                    <div class="satir"><b>Mobil uygulama ve oyun</b><span>Kotlin, Jetpack Compose ve Flutter ile Android uygulamaları ve oyun prototipleri</span><span>Uzmanlık</span></div>
+                    <div class="satir"><b>Web ve SEO</b><span>Mobil uyumlu tanıtım siteleri, Search Console ve performans iyileştirme</span></div>
+                    <div class="satir"><b>Siber güvenlik</b><span>Uygulama güvenliği ve bilgisayar ağları / iletişimi üzerine çalışmalar; topluluk Ar-Ge faaliyetleri</span><span>Yeni başladım</span></div>
+                    <div class="satir"><b>Arayüz tasarımı</b><span>Material Design prensipleriyle sade ve kullanıcı dostu ekranlar</span></div>
                     </div>
-
-                    <div class="skill-groups reveal">
-                        <div class="skill-group">
-                            <h3>Diller</h3>
-                            <div class="chips"><span>Kotlin</span><span>Java</span><span>Dart</span><span>Python</span><span>C</span><span>JavaScript</span></div>
-                        </div>
-                        <div class="skill-group">
-                            <h3>Mobil</h3>
-                            <div class="chips"><span>Jetpack Compose</span><span>Flutter</span><span>React Native</span><span>XML Layout</span><span>Room</span><span>ViewBinding</span><span>Navigation</span></div>
-                        </div>
-                        <div class="skill-group">
-                            <h3>Web</h3>
-                            <div class="chips"><span>HTML &amp; CSS</span><span>JavaScript</span><span>Responsive Tasarım</span><span>SEO</span></div>
-                        </div>
-                        <div class="skill-group">
-                            <h3>Siber Güvenlik · öğreniyorum</h3>
-                            <div class="chips"><span>Uygulama Güvenliği</span><span>Bilgisayar Ağları</span><span>Ağ İletişimi</span></div>
-                        </div>
-                        <div class="skill-group">
-                            <h3>Servisler</h3>
-                            <div class="chips"><span>Firebase</span><span>Firestore</span><span>Firebase Hosting</span><span>REST API</span><span>PWA</span></div>
-                        </div>
-                        <div class="skill-group">
-                            <h3>Araçlar</h3>
-                            <div class="chips"><span>Android Studio</span><span>VS Code</span><span>IntelliJ IDEA</span><span>Arduino IDE</span><span>Cursor</span><span>Git &amp; GitHub</span> <span>Claude Code</span></div>
-                        </div>
+                </div>
+                <div class="iki">
+                    <h3>Yetenekler</h3>
+                    <div>
+                    <div class="satir"><b>Diller</b><span>Kotlin, Java, Dart, Python, C, JavaScript</span></div>
+                    <div class="satir"><b>Mobil</b><span>Jetpack Compose, Flutter, React Native, XML Layout, Room, ViewBinding, Navigation</span></div>
+                    <div class="satir"><b>Web</b><span>HTML &amp; CSS, JavaScript, Responsive Tasarım, SEO</span></div>
+                    <div class="satir"><b>Siber Güvenlik</b><span>Uygulama Güvenliği, Bilgisayar Ağları, Ağ İletişimi</span><span>Öğreniyorum</span></div>
+                    <div class="satir"><b>Servisler</b><span>Firebase, Firestore, Firebase Hosting, REST API, PWA</span></div>
+                    <div class="satir"><b>Araçlar</b><span>Android Studio, VS Code, IntelliJ IDEA, Arduino IDE, Cursor, Git &amp; GitHub, Claude Code</span></div>
                     </div>
+                </div>
+                <div class="iki">
+                    <div>
+                        <h3>Terminal</h3>
+                        <p>Bir komut seçin, yanıtı ekrana yazılsın.</p>
+                    </div>
+                    <div class="code-card terminal mode-dark" id="terminal">
+                        <div class="code-bar"><span>ony@portfolyo: ~</span></div>
+                        <div class="term-screen" id="termScreen" aria-live="polite"></div>
+                        <div class="term-cmds" role="group" aria-label="Terminal komutları">
+                            <button type="button" data-cmd="hakkimda">hakkimda</button>
+                            <button type="button" data-cmd="yetenekler">yetenekler</button>
+                            <button type="button" data-cmd="projeler">projeler</button>
+                            <button type="button" data-cmd="guvenlik">guvenlik</button>
+                            <button type="button" data-cmd="iletisim">iletisim</button>
+                        </div>
+                </div>
                 </div>
             </div>
         </section>
 
         <!-- ===== DENEYİM & EĞİTİM ===== -->
-        <section id="experience">
-            <div class="wrap">
-                <div class="section-head reveal">
-                    <p class="eyebrow">Deneyim &amp; Eğitim</p>
-                    <h2>Yolculuğum</h2>
+        <section class="bol" id="experience">
+            <div class="wrap iki">
+                <div>
+                    <h2>Yolculuk</h2>
                     <p>Ayrıntılar için bir kayda tıklayın.</p>
                 </div>
-
-                <ol class="timeline">
-                    <li class="now reveal">
-                        <button type="button" class="t-item" onclick="openActivity('arge-baskani')">
-                            <span class="year">2026</span>
-                            <h3>Siber Güvenlik Topluluğu Ar-Ge Başkanı</h3>
-                            <p>İnönü Üniversitesi Siber Güvenlik Topluluğu'nda Ar-Ge Başkanı olarak görevlendirildim.</p>
-                        </button>
-                    </li>
-                    <li class="reveal">
-                        <button type="button" class="t-item" onclick="openActivity('ekip-ici-iletisim')">
-                            <span class="year">2026</span>
-                            <h3>Proje Yöneticisi &amp; Mobil Frontend</h3>
-                            <p>Topluluk bünyesinde geliştirilen ekip içi iletişim aracında iki rolde çalıştım.</p>
-                        </button>
-                    </li>
-                    <li class="reveal">
-                        <button type="button" class="t-item" onclick="openActivity('siber-sozluk')">
-                            <span class="year">2026</span>
-                            <h3>Siber Sözlük · INUFEST</h3>
-                            <p>"Siber Sözlük" projesiyle INUFEST'e katılıp proje geliştirme süreçlerini deneyimledim.</p>
-                        </button>
-                    </li>
-                    <li class="reveal">
-                        <button type="button" class="t-item" onclick="openActivity('bireysel-calismalar')">
-                            <span class="year">2025</span>
-                            <h3>Bireysel Çalışmalar</h3>
-                            <p>Programlama çalışmaları, BTK Akademi eğitimleri ve Android uygulama geliştirme.</p>
-                        </button>
-                    </li>
-                    <li class="reveal">
-                        <button type="button" class="t-item" onclick="openActivity('siber-guvenlik-2024')">
-                            <span class="year">2024</span>
-                            <h3>Siber Güvenlik Topluluğu Ar-Ge Ekibi</h3>
-                            <p>İnönü Üniversitesi Siber Güvenlik Topluluğu Ar-Ge ekibine katıldım.</p>
-                        </button>
-                    </li>
-                    <li class="reveal">
-                        <button type="button" class="t-item" onclick="openActivity('android-egitim')">
-                            <span class="year">2024</span>
-                            <h3>IZeka · INUFEST</h3>
-                            <p>Ekibimle geliştirdiğimiz oyunlaştırılmış eğitim uygulamasını INUFEST'te sunduk.</p>
-                        </button>
-                    </li>
-                    <li class="reveal">
-                        <button type="button" class="t-item" onclick="openActivity('universite')">
-                            <span class="year">2024 – 2028</span>
-                            <h3>İnönü Üniversitesi</h3>
-                            <p>Bilgisayar Mühendisliği Lisans Eğitimi</p>
-                        </button>
-                    </li>
+                <ol class="zaman">
+                    <li><button type="button" class="satir" onclick="openActivity('arge-baskani')"><span><span class="simdi">Şu an</span></span><b>Siber Güvenlik Topluluğu Ar-Ge Başkanı</b><span>İnönü Üniversitesi Siber Güvenlik Topluluğu'nda Ar-Ge Başkanı olarak görevlendirildim.</span></button></li>
+                    <li><button type="button" class="satir" onclick="openActivity('ekip-ici-iletisim')"><span>2026</span><b>Proje Yöneticisi &amp; Mobil Frontend</b><span>Topluluk bünyesinde geliştirilen ekip içi iletişim aracında iki rolde çalıştım.</span></button></li>
+                    <li><button type="button" class="satir" onclick="openActivity('siber-sozluk')"><span>2026</span><b>Siber Sözlük · INUFEST</b><span>"Siber Sözlük" projesiyle INUFEST'e katılıp proje geliştirme süreçlerini deneyimledim.</span></button></li>
+                    <li><button type="button" class="satir" onclick="openActivity('bireysel-calismalar')"><span>2025</span><b>Bireysel Çalışmalar</b><span>Programlama çalışmaları, BTK Akademi eğitimleri ve Android uygulama geliştirme.</span></button></li>
+                    <li><button type="button" class="satir" onclick="openActivity('siber-guvenlik-2024')"><span>2024</span><b>Siber Güvenlik Topluluğu Ar-Ge Ekibi</b><span>İnönü Üniversitesi Siber Güvenlik Topluluğu Ar-Ge ekibine katıldım.</span></button></li>
+                    <li><button type="button" class="satir" onclick="openActivity('android-egitim')"><span>2024</span><b>IZeka · INUFEST</b><span>Ekibimle geliştirdiğimiz oyunlaştırılmış eğitim uygulamasını INUFEST'te sunduk.</span></button></li>
+                    <li><button type="button" class="satir" onclick="openActivity('universite')"><span>2024 – 2028</span><b>İnönü Üniversitesi</b><span>Bilgisayar Mühendisliği Lisans Eğitimi</span></button></li>
                 </ol>
             </div>
         </section>
 
         <!-- ===== BLOG ===== -->
-        <section id="blog" class="alt">
-            <div class="wrap">
-                <div class="section-head reveal">
-                    <p class="eyebrow">Blog</p>
-                    <h2>Yazılar ve raporlar</h2>
+        <section class="bol" id="blog">
+            <div class="wrap iki">
+                <div>
+                    <h2>Yazılar</h2>
                     <p>Projelerimden notlar, öğrendiklerim ve hazırladığım raporlar.</p>
-                    <p class="blog-note">Burası biraz günlüğüm gibi. Kişisel düşüncelerimi, karşılıklı sohbet ediyormuşuz gibi samimi bir dille anlatıyorum. Çayını kahveni al, gel.</p>
                 </div>
-                <div class="post-grid" id="blogPreview">
-                    <div class="post-card post-empty reveal">
-                        <div class="post-card-body">
-                            <div class="meta"><span class="year">Yakında</span></div>
-                            <h3>İlk yazılar hazırlanıyor</h3>
-                            <p>Mobil geliştirme, siber güvenlik ve yapay zekâ üzerine notlarımı ve raporlarımı burada paylaşacağım.</p>
-                        </div>
+                <div>
+                    <div id="blogPreview">
+                        <div class="empty"><img src="görseller/ryu/ryu-on.webp" alt="" width="252" height="378" loading="lazy"><p>Mobil geliştirme, siber güvenlik ve yapay zekâ üzerine notlarımı ve raporlarımı burada paylaşıyorum.</p></div>
                     </div>
+                    <p class="blog-more"><a href="blog/" class="btn">Tüm yazılar</a></p>
                 </div>
-                <p class="blog-more reveal"><a href="blog/" class="btn">Tüm yazılar &rarr;</a></p>
             </div>
         </section>
 
         <!-- ===== İLETİŞİM ===== -->
-        <section id="contact">
-            <div class="wrap">
-                <div class="contact-box reveal">
-                    <p class="eyebrow">İletişim</p>
-                    <h2>Birlikte çalışalım</h2>
+        <section class="bol son" id="contact">
+            <div class="wrap iki">
+                <h2>Birlikte çalışalım</h2>
+                <div>
                     <p>Mobil uygulama fikirleri, staj fırsatları veya proje iş birlikleri için bana ulaşabilirsiniz.</p>
+                    <a href="mailto:osmannuriyasar57@gmail.com" class="mail">osmannuriyasar57@gmail.com</a>
                     <div class="hero-actions">
-                        <a href="mailto:osmannuriyasar57@gmail.com" class="btn primary">osmannuriyasar57@gmail.com</a>
-                        <a href="cv/kaynak/Osman-Nuri-Yasar-Ozgecmis-TR.html" target="_blank" rel="noopener" class="btn">Özgeçmiş (TR)</a>
-                        <a href="cv/kaynak/Osman-Nuri-Yasar-CV-EN.html" target="_blank" rel="noopener" class="btn">CV (EN)</a>
-                        <a href="https://github.com/osmnnuri" target="_blank" rel="noopener" class="btn"><img src="görseller/icons/icons8-github-50.png" alt="" width="50" height="50">GitHub</a>
-                        <a href="https://www.linkedin.com/in/osman-nuri-yaşar-59901a324/" target="_blank" rel="noopener" class="btn"><img src="görseller/icons/icons8-linkedin-50.png" alt="" width="50" height="50">LinkedIn</a>
+                        <a class="btn primary" href="mailto:osmannuriyasar57@gmail.com">E-posta gönder</a>
+                        <button class="btn" type="button" data-kopyala="osmannuriyasar57@gmail.com">Adresi kopyala</button>
+                        <a class="btn" href="cv/kaynak/Osman-Nuri-Yasar-Ozgecmis-TR.html" target="_blank" rel="noopener">Özgeçmiş (TR)</a>
+                        <a class="btn" href="cv/kaynak/Osman-Nuri-Yasar-CV-EN.html" target="_blank" rel="noopener">CV (EN)</a>
                     </div>
                 </div>
             </div>
@@ -448,21 +215,20 @@
         </div>
     </div>
 
-    <footer class="footer">
+    <footer>
         <div class="wrap">
             <span>© 2026 Osman Nuri Yaşar</span>
-            <nav class="footer-links" aria-label="Sosyal bağlantılar">
-                <a href="https://github.com/osmnnuri" target="_blank" rel="noopener">GitHub</a>
-                <a href="https://www.linkedin.com/in/osman-nuri-yaşar-59901a324/" target="_blank" rel="noopener">LinkedIn</a>
-                <a href="mailto:osmannuriyasar57@gmail.com">E-posta</a>
-                <a href="blog/">Blog</a>
-                <a href="#top">Yukarı çık &uarr;</a>
-            </nav>
+            <a href="https://github.com/osmnnuri" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://www.linkedin.com/in/osman-nuri-yaşar-59901a324/" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="mailto:osmannuriyasar57@gmail.com">E-posta</a>
+            <a href="blog/">Blog</a>
         </div>
     </footer>
 
     <script src="javascript/supabase-config.js?v=1"></script>
     <script src="javascript/faaliyetler.js?v=10"></script>
-    <script src="javascript/index.js?v=15"></script>
+    <script src="javascript/ony.js?v=6"></script>
+    <script src="javascript/telefon.js?v=1"></script>
+    <script src="javascript/index.js?v=20"></script>
 </body>
 </html>

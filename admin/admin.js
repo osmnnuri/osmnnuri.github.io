@@ -97,7 +97,7 @@ function debounce(fn, ms = 250) {
 // Site stilleriyle önizleme belgesi; görece görsel yolları site köküne göre çözülür
 function previewDoc(body, extraCss = "") {
     return `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><base href="${SITE_ROOT}" target="_blank">
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@1,9..144,300..700,100&family=Figtree:ital,wght@0,400..700;1,400..700&display=swap">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..600&display=swap">
         <link rel="stylesheet" href="style.css">
         <style>body::before{display:none}body{padding:20px}.reveal{opacity:1;transform:none}${extraCss}</style>
         </head><body>${body}</body></html>`;

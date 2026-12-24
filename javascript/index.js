@@ -17,10 +17,10 @@ const projectData = { // Statik yedek: veritabanına ulaşılamazsa kullanılır
     'cafe': {
         title: 'Müşteri - Garson Sipariş Arayüzü',
         content: `
-            <img src="görseller/Kafe/garson_paneli.webp" alt="Garson Paneli">
+            <div class="image-row wide"><img src="görseller/Kafe/garson_paneli.webp" alt="Garson Paneli"></div>
             <p><strong>Garson Paneli:</strong> Masaların durumu ve gelen siparişler anlık olarak takip edilebilir.</p>
             
-            <img src="görseller/Kafe/musteri_paneli.webp" alt="Restoran Menüsü">
+            <div class="image-row wide"><img src="görseller/Kafe/musteri_paneli.webp" alt="Restoran Menüsü"></div>
             <p><strong>Müşteri Paneli:</strong> Müşteri ürünleri tercihine göre düzenleyebilir (malzeme ekleyip çıkarabilir), siparişini verebilir ve hesabı masasına isteyebilir.</p>
             
             <h3>Kullanılan Teknolojiler</h3>

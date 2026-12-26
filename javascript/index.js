@@ -213,6 +213,73 @@ const projectData = { // Statik yedek: veritabanına ulaşılamazsa kullanılır
         </ul>
     `
 },
+    'KampusIkizi': {
+        title: 'Kampüs İkizi: İnönü Üniversitesi 3B Dijital İkizi',
+        content: `
+            <p>
+                <strong>Kampüs İkizi</strong>, İnönü Üniversitesi yerleşkesini telefonda ve tarayıcıda gezilebilen üç boyutlu bir dijital ikize
+                dönüştüren simülasyon uygulamasıdır. COP31 kapsamındaki yeşil üniversite önerimiz için ekipçe geliştirdiğimiz bir prototiptir;
+                projede yönetici ve geliştirici olarak çalışıyorum.
+            </p>
+
+            <div class="image-row wide">
+                <img src="görseller/kampusIkizi/06-masaustu-genel.webp" alt="Kampüs İkizi, yerleşkenin tamamını gösteren üç boyutlu harita" loading="lazy">
+            </div>
+
+            <h3>Problem</h3>
+            <p>
+                Bir kampüsün enerjisi, suyu, atığı ve bakım giderleri ayrı tablolarda durduğunda, bir yatırımın bütüne etkisini görmek zorlaşıyor.
+                Amacımız kampüsü tek bir harita üzerinde göstermek ve "bu bütçeyi nereye harcarsak karbon ve gider ne olur?" sorusunu
+                denenebilir hale getirmekti.
+            </p>
+
+            <h3>Ürettiğimiz Çözüm</h3>
+            <ul class="feature-list">
+                <li><strong>Üç boyutlu kampüs:</strong> Binalar, yollar, Pembe Yol, otoparklar ve yaklaşık 38 bin ağaç ve çalı, gerçek arazi yükseltisinin üzerinde duruyor. Model, OpenStreetMap verisinden Python ve Blender ile üretildi.</li>
+                <li><strong>5 yıllık simülasyon:</strong> Kullanıcı yıllık bütçeyi 43 binaya, yollara ve kampüs projelerine dağıtıyor; değer, memnuniyet ve karbon salımının nasıl değiştiğini görüyor.</li>
+                <li><strong>Gerçek güneş, değişen hava:</strong> Işık ve gölgeler güneşin o saatteki konumuna göre hesaplanıyor. Yağış dış mekân işlerini durduruyor, gece olunca pencereler yanıyor.</li>
+                <li><strong>Telefon ve tarayıcı:</strong> Aynı kod Android'de ve web'de çalışıyor. Arayüz Türkçe ve İngilizce.</li>
+            </ul>
+
+            <h3>Öne Çıkan Özellikler</h3>
+
+            <p><strong>Kampüste gezinme:</strong> Fakülte, yurt ve kafeler aranabiliyor; harita döndürülüp yakınlaştırılabiliyor. Cephe durumu ve karbon yoğunluğu ayrı katmanlar olarak açılıyor.</p>
+            <div class="image-row wide">
+                <img src="görseller/kampusIkizi/07-masaustu-pembe-yol.webp" alt="Kampüs İkizi, Pembe Yol çevresi ve fakülte binaları" loading="lazy">
+            </div>
+
+            <p><strong>Bina kartı ve sürdürülebilirlik:</strong> Her binanın elektrik, doğalgaz, su ve karbon değeri ayrı görünüyor; ısı yalıtımı, ısı pompası, güneş paneli gibi işler buradan başlatılıyor. Güneş santrali, elektrikli ring ve Sıfır Atık merkezi gibi kampüs projeleri ayrı bir ekranda.</p>
+            <div class="image-row">
+                <img src="görseller/kampusIkizi/04-bina-karti.webp" alt="Kampüs İkizi, Kütüphane binasının gider ve karbon kartı" loading="lazy">
+                <img src="görseller/kampusIkizi/03-surdurulebilirlik.webp" alt="Kampüs İkizi, karbon salımı ve kampüs projeleri" loading="lazy">
+            </div>
+
+            <p><strong>Senaryolar ve politika paneli:</strong> Net sıfır yolu, kısıtlı bütçe ve Sıfır Atık senaryoları hedeflerle oynanıyor. Sonuçlar SKA, ESG ve COP31 başlıklarında karşılaştırılıyor, politika önerisi raporu PDF olarak alınıyor.</p>
+            <div class="image-row">
+                <img src="görseller/kampusIkizi/05-politika-paneli.webp" alt="Kampüs İkizi, politika paneli ve SKA göstergeleri" loading="lazy">
+                <img src="görseller/kampusIkizi/02-gece.webp" alt="Kampüs İkizi, gece modunda kampüs" loading="lazy">
+            </div>
+
+            <p><strong>Performans ve testler:</strong> Uzaktaki binalar ve ağaçlar sade modellerle çizilir, cihaz zorlanırsa çözünürlük kendiliğinden düşer. Simülasyon çekirdeği arayüzden bağımsız Dart ile yazıldı; projede 73 otomatik test var.</p>
+            <div class="image-row wide">
+                <img src="görseller/kampusIkizi/08-masaustu-tip-merkezi-gece.webp" alt="Kampüs İkizi, Turgut Özal Tıp Merkezi çevresi gece modunda" loading="lazy">
+            </div>
+
+            <p><strong>Verinin sınırı:</strong> Bina giderleri, ulaşım ve atık değerleri temsilîdir; kampüsten canlı sensör verisi henüz alınmıyor. Harita verisi © OpenStreetMap katkıda bulunanlar; ağaç yükseklikleri Meta ve WRI (CC BY 4.0).</p>
+
+            <h3>Kullanılan Teknolojiler</h3>
+            <ul class="tech-list">
+                <li>Flutter</li>
+                <li>Dart</li>
+                <li>MapLibre GL</li>
+                <li>WebGL</li>
+                <li>JavaScript</li>
+                <li>Python</li>
+                <li>Blender</li>
+                <li>OpenStreetMap</li>
+            </ul>
+        `
+    },
     'FinansDefteri': {
         title: 'Finans Defteri Mobil Uygulaması',
         content: `
@@ -501,6 +568,7 @@ const projectData = { // Statik yedek: veritabanına ulaşılamazsa kullanılır
 
 // Proje detaylarının altında gösterilen kaynak kod / canlı site bağlantıları
 const projectLinks = {
+    'KampusIkizi': { live: 'https://osmnnuri.github.io/kampus-ikizi-web/', liveLabel: 'Uygulamayı aç' },
     'FinansDefteri': { repo: 'https://github.com/osmnnuri/FinansDefteri-Showcase', live: 'https://financeapp-997b3.web.app/?demo=1', liveLabel: 'Canlı demoyu dene' },
     'DersAsistanim': { repo: 'https://github.com/osmnnuri/dersasistanim-showcase', live: 'https://dersasistanim.vercel.app', liveLabel: 'Uygulamayı aç' },
     'DevTrack': { repo: 'https://github.com/osmnnuri/DevTrack-Showcase' },
@@ -634,12 +702,13 @@ const termOutputs = {
         <p><span class="key">servis</span> Firebase, Firestore, REST API</p>
         <p><span class="key">araçlar</span> Android Studio, VS Code, IntelliJ IDEA</p>`,
     projeler: `<p>Öne çıkan projeler (açmak için tıklayın):</p>
+        <p><button type="button" onclick="openProject('KampusIkizi')">→ Kampüs İkizi</button> <span class="dim">Flutter · Dart</span></p>
         <p><button type="button" onclick="openProject('FinansDefteri')">→ Finans Defteri</button> <span class="dim">Flutter</span></p>
         <p><button type="button" onclick="openProject('DersAsistanim')">→ DersAsistanım</button> <span class="dim">Flutter · PWA</span></p>
         <p><button type="button" onclick="openProject('AetherWorld')">→ Aether World</button> <span class="dim">Flutter · Oyun</span></p>
         <p><button type="button" onclick="openProject('DevTrack')">→ DevTrack</button> <span class="dim">Kotlin · Compose</span></p>
         <p><button type="button" onclick="openProject('Yasarlar24')">→ Yaşarlar 24</button> <span class="dim">Web</span></p>
-        <p><a href="#projects">14 projenin tümü telefonda ↑</a></p>`,
+        <p><a href="#projects">15 projenin tümü telefonda ↑</a></p>`,
     guvenlik: `<p><span class="key">çalışma</span> Uygulama güvenliği</p>
         <p><span class="key">çalışma</span> Bilgisayar ağları / iletişimi</p>
         <p><span class="key">görev</span> Siber Güvenlik Topluluğu Ar-Ge Başkanı</p>

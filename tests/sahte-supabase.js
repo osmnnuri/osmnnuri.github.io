@@ -46,7 +46,7 @@ function examples() {
     }));
     const summary = "Mobil tarafta iki konu öne çıkıyor: uzun listelerde akıcılık ve Android'de kenardan kenara ekran geçişi. İlanlar içinde ilgi alanlarınla en çok örtüşen, uzaktan çalışılan Kotlin pozisyonu. ";
     const news_reports = [0, 1].map(i => ({
-        id: day(-i), report_date: day(-i), title: "Akıcı listeler ve kenardan kenara ekran", item_ids: [1, 2, 3],
+        id: 2 - i, report_date: day(-i), title: "Akıcı listeler ve kenardan kenara ekran", item_ids: [1, 2, 3],
         summary: summary.repeat(4).slice(0, 600), body_md: "## Mobil\n\nUzun listelerde üç yöntem karşılaştırılıyor.\n\n## İlanlar\n\nUzaktan bir Kotlin ilanı var."
     }));
     const projects = [
@@ -207,6 +207,8 @@ class Query {
             const slow = table === "news_items" && op === "update" && values.status === "read";
             await new Promise(resolve => setTimeout(resolve, slow ? 150 : 10));
         }
+        // Denemede hata üretmek için: window.__hata = "news_items" o tabloya yazmayı reddeder
+        if (op !== "select" && window.__hata === table) return { data: null, error: new Error("Deneme hatası"), count: null };
         let selected = rows.filter(row => this.filters.every(f => matches(row, f)));
         if (op !== "select") selected = this.apply(rows, selected);
         const count = options?.count === "exact" ? selected.length : null;

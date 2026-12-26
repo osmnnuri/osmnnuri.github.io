@@ -3,6 +3,10 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { createDraftSync, backups, same, UNTITLED } from "./draft-sync.js?v=1";
 import { buildIndex } from "./writer-core.js?v=1";
 import { attachEditing, createWriter, isDesktop, isPhone } from "./writer.js?v=1";
+import {
+    esc, timeAgo, safeUrl, KIND_LABELS, statusLine, filterLabel, statusQueue,
+    newsRowHtml, eventRowHtml, projectRowHtml, postRowHtml
+} from "./view-core.js?v=1";
 
 const initialHash = location.hash; // davet / şifre sıfırlama bağlantıları istemci başlamadan okunur
 const { url: SB_URL, key: SB_KEY } = window.SUPABASE_CONFIG;
@@ -13,7 +17,6 @@ window.panel = { sb }; // hud.js ve assistant.js aynı oturumu kullanır
 // ===== Yardımcılar =====
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-const esc = window.escapeHtml;
 
 function toast(message, type = "ok") {
     const el = document.createElement("div");
@@ -32,16 +35,6 @@ function fail(error, prefix = "İşlem başarısız") {
 async function busy(button, fn) {
     if (button) button.disabled = true;
     try { return await fn(); } finally { if (button) button.disabled = false; }
-}
-
-function timeAgo(iso) {
-    if (!iso) return "";
-    const s = (Date.now() - new Date(iso).getTime()) / 1000;
-    if (s < 60) return "az önce";
-    if (s < 3600) return `${Math.floor(s / 60)} dk önce`;
-    if (s < 86400) return `${Math.floor(s / 3600)} sa önce`;
-    if (s < 86400 * 7) return `${Math.floor(s / 86400)} gün önce`;
-    return new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
 }
 
 function slugify(text) {
@@ -141,7 +134,7 @@ async function enterApp() {
     $("#loginView").hidden = true;
     $("#appView").hidden = false;
     route();
-    refreshNewsBadge();
+    refreshUnread();
     syncPushSubscription();
 }
 
@@ -248,34 +241,23 @@ $$("[data-back]").forEach(btn => btn.addEventListener("click", () => {
 }));
 
 // ===== Haber ağı =====
-const KIND_LABELS = { haber: "Haber", ilan: "İlan", firsat: "Fırsat" };
 const PAGE = 40;
 const news = { kind: "all", interest: null, q: "", sort: "rank", relevant: true, offset: 0, interests: [] };
 
-async function refreshNewsBadge() {
-    const { count } = await sb.from("news_items").select("id", { count: "exact", head: true })
-        .eq("status", "new").gt("relevance", 0)
-        .gte("fetched_at", new Date(Date.now() - 86400000).toISOString());
-    const badge = $("#newsBadge");
-    badge.hidden = !count;
-    badge.textContent = count > 99 ? "99+" : String(count || "");
-}
+let unreadRequest = 0;
 
-async function loadNewsStats() {
-    const dayAgo = new Date(Date.now() - 86400000).toISOString();
-    const head = { count: "exact", head: true };
-    const [today, unread, saved, sources] = await Promise.all([
-        sb.from("news_items").select("id", head).gte("fetched_at", dayAgo),
-        sb.from("news_items").select("id", head).eq("status", "new").gt("relevance", 0),
-        sb.from("news_items").select("id", head).eq("status", "saved"),
+async function refreshUnread() {
+    const request = ++unreadRequest;
+    const [count, sources] = await Promise.all([
+        sb.from("news_items").select("id", { count: "exact", head: true }).eq("status", "new").gt("relevance", 0),
         sb.from("news_sources").select("last_fetched_at").order("last_fetched_at", { ascending: false, nullsFirst: false }).limit(1),
     ]);
-    const last = sources.data?.[0]?.last_fetched_at;
-    $("#newsStats").innerHTML = `
-        <li><strong>${today.count ?? 0}</strong><span>son 24 saatte gelen</span></li>
-        <li><strong>${unread.count ?? 0}</strong><span>okunmamış, ilgili</span></li>
-        <li><strong>${saved.count ?? 0}</strong><span>kaydedilen</span></li>
-        <li><strong>${last ? timeAgo(last) : "—"}</strong><span>son güncelleme</span></li>`;
+    if (request !== unreadRequest || count.error || sources.error || count.count == null) return;
+    const unread = count.count;
+    $("#newsStats").textContent = statusLine({ unread, last: sources.data[0]?.last_fetched_at });
+    const badge = $("#newsBadge");
+    badge.hidden = !unread;
+    badge.textContent = unread > 99 ? "99+" : String(unread);
 }
 
 async function loadInterestChips() {
@@ -286,36 +268,17 @@ async function loadInterestChips() {
         .join("");
 }
 
-function scoreClass(rank) {
-    return rank >= 50 ? "hi" : rank >= 20 ? "mid" : "";
-}
-
-function newsItemHtml(n) {
-    const when = n.published_at || n.fetched_at;
-    const rank = Math.round(Number(n.rank) || 0);
-    return `<article class="news-item${n.status === "new" ? "" : " is-read"}${n.status === "saved" ? " is-saved" : ""}" data-id="${n.id}">
-        <div class="score ${scoreClass(rank)}" title="Öncelik puanı (ilgi ${Math.round(n.relevance)}, zamanla azalır)">${rank}<small>puan</small></div>
-        <div>
-            <div class="news-meta"><span class="kind ${n.kind}">${KIND_LABELS[n.kind]}</span><span>${esc(n.source_name || "")}</span><span>${timeAgo(when)}</span></div>
-            <a class="news-title" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer" data-act="open">${esc(n.title)}</a>
-            ${n.summary ? `<p class="news-summary">${esc(n.summary)}</p>` : ""}
-            ${(n.matched || []).length ? `<div class="tag-row">${n.matched.map(m => `<span>${esc(m)}</span>`).join("")}</div>` : ""}
-        </div>
-        <div class="news-actions">
-            <button type="button" class="icon-btn${n.status === "saved" ? " on" : ""}" data-act="save">${n.status === "saved" ? "Kaydedildi" : "Kaydet"}</button>
-            <button type="button" class="icon-btn" data-act="draft">Nota çevir</button>
-            <button type="button" class="icon-btn" data-act="dismiss">Gizle</button>
-        </div>
-    </article>`;
-}
+let newsRequest = 0;
 
 async function loadNews(append = false) {
+    const request = ++newsRequest;
     const list = $("#newsList");
     const isEvents = news.kind === "events";
     // Etkinliklerde puan ve ilgi alanı yoktur; o süzgeçler gizlenir
-    $("#newsSort").hidden = $("#interestChips").hidden = $("#newsRelevant").closest("label").hidden = isEvents;
+    $("#newsFilter").hidden = isEvents;
+    $("#newsFilterLabel").textContent = filterLabel(news);
     if (!append) { news.offset = 0; list.innerHTML = `<p class="empty">Yükleniyor...</p>`; }
-    if (isEvents) return loadEvents();
+    if (isEvents) return loadEvents(request);
 
     let q = sb.from("news_feed")
         .select("id, url, title, summary, kind, status, relevance, rank, matched, source_name, published_at, fetched_at");
@@ -335,37 +298,22 @@ async function loadNews(append = false) {
         : q.order("rank", { ascending: false }).order("id", { ascending: false });
 
     const { data, error } = await q.range(news.offset, news.offset + PAGE - 1);
-    if (news.kind === "events") return; // yanıt beklenirken sekme değişti
+    if (request !== newsRequest) return;
     if (error) { list.innerHTML = ""; return fail(error, "Haberler yüklenemedi"); }
 
-    const html = data.map(newsItemHtml).join("");
+    const html = data.map(n => newsRowHtml(n)).join("");
     if (append) list.insertAdjacentHTML("beforeend", html);
     else list.innerHTML = html || `<p class="empty">Bu filtreye uyan öğe yok. "Şimdi yenile" ile yeni haberleri çekebilir ya da filtreleri gevşetebilirsiniz.</p>`;
+    const rows = $$("[data-id]", list).slice(-data.length);
+    data.forEach((n, i) => {
+        rows[i].dataset.status = rows[i].dataset.confirmed = n.status;
+    });
     news.offset += data.length;
     $("#newsMore").hidden = data.length < PAGE;
 }
 
 // --- Etkinlikler (fetch-events fonksiyonu yazar), en yakın tarih önce ---
-function eventItemHtml(e, today) {
-    const days = e.deadline ? Math.round((Date.parse(e.deadline) - Date.parse(today)) / 86400000) : null;
-    const date = e.deadline ? new Date(`${e.deadline}T00:00:00`).toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) : "";
-    const details = [
-        e.location,
-        e.dates && `Tarih: ${e.dates}`,
-        date && e.source !== "ctftime" && `Son başvuru: ${date}`,
-    ].filter(Boolean).join(" · ");
-    const isNew = Date.now() - Date.parse(e.first_seen_at) < 86400000;
-    return `<article class="news-item">
-        <div class="score ${days === null ? "" : days <= 3 ? "hi" : days <= 10 ? "mid" : ""}">${days ?? "—"}<small>gün</small></div>
-        <div>
-            <div class="news-meta"><span class="kind firsat">${esc(e.kind)}</span><span>${esc(e.source)}</span>${isNew ? "<span>yeni</span>" : ""}</div>
-            <a class="news-title" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.title)}</a>
-            <p class="news-summary">${esc(details)}</p>
-        </div>
-    </article>`;
-}
-
-async function loadEvents() {
+async function loadEvents(request) {
     const list = $("#newsList");
     $("#newsMore").hidden = true;
     const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" });
@@ -375,9 +323,9 @@ async function loadEvents() {
     const term = news.q.replace(/[%,()*]/g, " ").trim();
     if (term) q = q.or(`title.ilike.%${term}%,kind.ilike.%${term}%,location.ilike.%${term}%`);
     const { data, error } = await q.order("deadline", { ascending: true, nullsFirst: false }).limit(300);
-    if (news.kind !== "events") return;
+    if (request !== newsRequest) return;
     if (error) { list.innerHTML = ""; return fail(error, "Etkinlikler yüklenemedi"); }
-    list.innerHTML = data.map(e => eventItemHtml(e, today)).join("")
+    list.innerHTML = data.map(e => eventRowHtml(e, today)).join("")
         || `<p class="empty">Listelenecek etkinlik yok. "Şimdi yenile" ile kaynakları tarayabilirsiniz.</p>`;
 }
 
@@ -387,17 +335,21 @@ let reports = [];
 function showReport(id) {
     const r = reports.find(x => String(x.id) === String(id)) || reports[0];
     if (!r) return;
-    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" });
-    $("#reportMeta").textContent = `${new Date(`${r.report_date}T12:00:00`).toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" })} · ${r.item_ids.length} haber`;
+    $("#reportMeta").textContent = `${new Date(`${r.report_date}T12:00:00`).toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" })}, ${r.item_ids.length} haber`;
     $("#reportTitle").textContent = r.title;
     $("#reportSummary").textContent = r.summary;
     const body = $("#reportBody");
     body.innerHTML = renderBodyHtml(r.body_md, "markdown");
     body.querySelectorAll("a[href]").forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
-    $("#reportDetails").open = r.report_date === today && reports[0] === r && !readReports().includes(r.id);
+    $("#reportDetails").open = false;
+    updateReportNew();
 }
 
-// Okunan raporlar merkezde tutulur (sync.js): bir cihazda okunan rapor diğerinde de kapalı gelir
+function updateReportNew() {
+    $("#reportNew").hidden = readReports().includes(Number($("#reportSelect").value));
+}
+
+// Okunan raporlar merkezde tutulur (sync.js): bir cihazda okunan rapor diğerinde de "Yeni" görünmez
 function readReports() {
     try {
         return Object.keys(localStorage).filter(k => k.startsWith("report-read-")).map(k => Number(k.slice(12))).filter(Number.isFinite).sort((a, b) => a - b);
@@ -409,6 +361,7 @@ window.PREFS.register("reportsRead", {
     apply(ids) { // birleşim: iki cihazda okunanların hepsi okunmuş sayılır
         if (!Array.isArray(ids)) return;
         try { ids.filter(Number.isFinite).forEach(id => localStorage.setItem(`report-read-${id}`, "1")); } catch { /* depolama kapalı */ }
+        updateReportNew();
         const all = readReports().slice(-60);
         if (JSON.stringify(all) !== JSON.stringify(ids)) window.PREFS.push("reportsRead", all);
     },
@@ -419,24 +372,25 @@ async function loadReports() {
     const { data, error } = await sb.from("news_reports").select("id, report_date, title, summary, body_md, item_ids").order("report_date", { ascending: false }).limit(30);
     if (error || !data.length) { card.hidden = true; return; } // tablo henüz yoksa ya da rapor yazılmadıysa kart görünmez
     reports = data;
-    $("#reportSelect").innerHTML = reports.map(r => `<option value="${r.id}">${new Date(`${r.report_date}T12:00:00`).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })}</option>`).join("");
+    $("#reportSelect").innerHTML = reports.map(r => `<option value="${esc(r.id)}">${new Date(`${r.report_date}T12:00:00`).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })}</option>`).join("");
     card.hidden = false;
     showReport(reports[0].id);
 }
 
 $("#reportSelect").addEventListener("change", e => showReport(e.target.value));
 $("#reportDetails").addEventListener("toggle", (e) => {
-    // Okunan rapor bir sonraki açılışta kapalı gelsin
+    // Açılan rapor okunmuş sayılır; diğer cihazda da "Yeni" görünmez
     const r = reports.find(x => String(x.id) === $("#reportSelect").value);
-    if (r && !e.target.open && !readReports().includes(r.id)) {
+    if (r && e.target.open && !readReports().includes(r.id)) {
         try { localStorage.setItem(`report-read-${r.id}`, "1"); } catch { /* depolama kapalı */ }
+        $("#reportNew").hidden = true;
         window.PREFS.push("reportsRead", readReports().slice(-60));
     }
 });
 
 async function openNews() {
     loadReports();
-    await Promise.all([loadInterestChips(), loadNewsStats()]);
+    await Promise.all([loadInterestChips(), refreshUnread()]);
     loadNews();
 }
 
@@ -470,8 +424,8 @@ $("#refreshNews").addEventListener("click", (event) => busy(event.currentTarget,
     if (events.error) fail(events.error, "Etkinlikler yenilenemedi");
     if (error) return fail(error, "Yenileme başarısız");
     const failed = (data.results || []).filter(r => r.error).length;
-    toast(`${data.inserted} yeni öğe eklendi${failed ? ` · ${failed} kaynakta hata` : ""}.`);
-    await Promise.all([loadNewsStats(), refreshNewsBadge()]);
+    toast(`${data.inserted} yeni öğe eklendi${failed ? `, ${failed} kaynakta hata` : ""}.`);
+    await refreshUnread();
     loadNews();
 }));
 
@@ -479,8 +433,7 @@ $("#markAllRead").addEventListener("click", (event) => busy(event.currentTarget,
     const { error } = await sb.from("news_items").update({ status: "read" }).eq("status", "new");
     if (error) return fail(error);
     toast("Tüm öğeler okundu olarak işaretlendi.");
-    refreshNewsBadge();
-    loadNewsStats();
+    refreshUnread();
     loadNews();
 }));
 
@@ -489,45 +442,76 @@ async function setNewsStatus(id, status) {
     if (error) throw error;
 }
 
-$("#newsList").addEventListener("click", async (event) => {
-    const actionEl = event.target.closest("[data-act]");
-    if (!actionEl) return;
-    const item = actionEl.closest(".news-item");
-    const id = Number(item.dataset.id);
-    const act = actionEl.dataset.act;
+const writeStatus = statusQueue(setNewsStatus);
+
+function paintStatus(item, status) {
+    item.dataset.status = status;
+    item.classList.toggle("is-read", status === "read");
+    item.classList.toggle("is-saved", status === "saved");
+    $('[data-act="save"]', item).textContent = status === "saved" ? "Kaydedildi" : "Kaydet";
+}
+
+async function changeStatus(item, status) {
+    paintStatus(item, status);
     try {
-        if (act === "open") {
-            if (!item.classList.contains("is-read")) {
-                item.classList.add("is-read");
-                if (!item.classList.contains("is-saved")) await setNewsStatus(id, "read");
-                refreshNewsBadge();
-            }
-        } else if (act === "save") {
-            const saved = item.classList.toggle("is-saved");
-            item.classList.add("is-read");
-            actionEl.classList.toggle("on", saved);
-            actionEl.textContent = saved ? "Kaydedildi" : "Kaydet";
-            await setNewsStatus(id, saved ? "saved" : "read");
-            if (!saved && news.kind === "saved") item.remove();
-            loadNewsStats();
-        } else if (act === "dismiss") {
-            item.classList.add("leaving");
-            await setNewsStatus(id, "dismissed");
-            setTimeout(() => item.remove(), 200);
-            refreshNewsBadge();
-        } else if (act === "draft") {
-            await newsToDraft(id);
+        await writeStatus(Number(item.dataset.id), status);
+        item.dataset.confirmed = status;
+        refreshUnread();
+        if (item.dataset.status === status && (status === "dismissed" || (status === "read" && news.kind === "saved"))) {
+            const next = item.nextElementSibling || item.previousElementSibling;
+            const list = item.parentElement;
+            const focused = item.contains(document.activeElement); // kullanıcı bu arada başka yere geçtiyse odağı çalma
+            item.remove();
+            if (list) news.offset--; // sunucudaki liste de bir kısaldı; "Daha fazla göster" kayıt atlamasın
+            if (next && focused) $(".row", next).focus({ preventScroll: true });
+            else if (!next && list) list.innerHTML = '<p class="empty">Bu filtreye uyan öğe yok.</p>';
         }
+        return true;
     } catch (error) {
+        if (item.dataset.status === status) paintStatus(item, item.dataset.confirmed);
         fail(error);
+        return false;
+    }
+}
+
+$("#newsList").addEventListener("click", event => {
+    const button = event.target.closest("button[data-act]");
+    if (!button) return;
+    const item = button.closest(".item");
+    const status = item.dataset.status;
+    switch (button.dataset.act) {
+        case "toggle": {
+            const opened = $('#newsList [aria-expanded="true"]');
+            const top = button.getBoundingClientRect().top;
+            if (opened) {
+                opened.setAttribute("aria-expanded", "false");
+                $(".item-body", opened.parentElement).hidden = true;
+            }
+            if (opened === button) return;
+            button.setAttribute("aria-expanded", "true");
+            $(".item-body", item).hidden = false;
+            window.scrollBy(0, button.getBoundingClientRect().top - top); // üstteki satır kapanınca dokunulan satır kaymasın
+            if (status === "new") changeStatus(item, "read");
+            break;
+        }
+        case "save":
+            changeStatus(item, status === "saved" ? "read" : "saved");
+            break;
+        case "dismiss":
+            changeStatus(item, "dismissed");
+            break;
+        case "draft":
+            busy(button, () => newsToDraft(item).catch(fail));
+            break;
     }
 });
 
-async function newsToDraft(id) {
+async function newsToDraft(item) {
+    const id = Number(item.dataset.id);
     const { data: n, error } = await sb.from("news_feed").select("title, url, summary, source_name, kind").eq("id", id).single();
     if (error) throw error;
-    const body = `> **Kaynak:** [${n.title}](${n.url}) · ${n.source_name || ""}\n\n${n.summary || ""}\n\n## Notlarım\n\n`;
-    await setNewsStatus(id, "saved");
+    const body = `> **Kaynak:** [${n.title}](${safeUrl(n.url)})${n.source_name ? `, ${n.source_name}` : ""}\n\n${n.summary || ""}\n\n## Notlarım\n\n`;
+    if (!await changeStatus(item, "saved")) return;
     location.hash = "#blog";
     await openPostEditor(null, { title: n.title, kind: "not", body, excerpt: (n.summary || "").slice(0, 200) });
 }
@@ -566,30 +550,19 @@ function gridCardHtml(p) {
 async function openProjectList() {
     $("#projectListPane").hidden = false;
     $("#projectEditorPane").hidden = true;
-    const table = $("#projectTable");
-    table.innerHTML = `<tbody><tr><td class="muted">Yükleniyor...</td></tr></tbody>`;
+    const table = $("#projectList");
+    if (!table.children.length) table.innerHTML = `<p class="muted">Yükleniyor...</p>`;
     const { data, error } = await sb.from("projects").select("*").order("sort_order").order("created_at");
     if (error) return fail(error, "Projeler yüklenemedi");
     projects = data;
-    const cat = { app: "Mobil Uygulama", game: "Mobil Oyun", web: "Web", other: "Diğer" };
-    table.innerHTML = `<thead><tr><th>Sıra</th><th></th><th>Proje</th><th>Kategori</th><th>Durum</th><th></th></tr></thead><tbody>
-        ${projects.map((p, i) => `<tr data-id="${esc(p.id)}">
-            <td><div class="order">
-                <button type="button" class="icon-btn" data-move="-1" ${i === 0 ? "disabled" : ""} aria-label="Yukarı taşı">↑</button>
-                <button type="button" class="icon-btn" data-move="1" ${i === projects.length - 1 ? "disabled" : ""} aria-label="Aşağı taşı">↓</button>
-            </div></td>
-            <td>${p.cover_images?.[0] ? `<img class="thumb" src="${esc(new URL(p.cover_images[0].src, SITE_ROOT).href)}" alt="">` : `<div class="thumb"></div>`}</td>
-            <td class="title-cell"><strong>${esc(p.title)}</strong><span>${esc(p.id)} · ${esc(p.year || "")}</span></td>
-            <td>${esc(cat[p.category] || p.category)}</td>
-            <td>${p.featured ? `<span class="status-pill featured">Öne çıkan</span> ` : ""}<span class="status-pill ${p.published ? "published" : "draft"}">${p.published ? "Yayında" : "Gizli"}</span></td>
-            <td><div class="actions"><button type="button" class="btn small" data-edit>Düzenle</button></div></td>
-        </tr>`).join("")}</tbody>`;
+    table.innerHTML = projects.map((p, i) => projectRowHtml(p, i, projects.length, SITE_ROOT)).join("")
+        || '<p class="empty">Henüz proje yok.</p>';
 }
 
 let reordering = false;
 
-$("#projectTable").addEventListener("click", async (event) => {
-    const row = event.target.closest("tr[data-id]");
+$("#projectList").addEventListener("click", async (event) => {
+    const row = event.target.closest("[data-id]");
     if (!row) return;
     const p = projects.find(x => x.id === row.dataset.id);
     if (event.target.closest("[data-edit]")) return openProjectEditor(p);
@@ -604,6 +577,7 @@ $("#projectTable").addEventListener("click", async (event) => {
         [next[i], next[j]] = [next[j], next[i]];
         const updates = next.map((x, k) => ({ id: x.id, sort_order: (k + 1) * 10 })).filter((u, k) => next[k].sort_order !== u.sort_order);
         reordering = true;
+        $("#projectList").setAttribute("aria-busy", "true");
         try {
             for (const u of updates) {
                 const { data, error } = await sb.from("projects").update({ sort_order: u.sort_order }).eq("id", u.id).select("id");
@@ -613,9 +587,16 @@ $("#projectTable").addEventListener("click", async (event) => {
         } catch (error) {
             fail(error, "Sıralama kaydedilemedi");
         } finally {
+            // Hata olsa da listeyi veritabanındaki gerçek durumla eşitle; kilit yeni sıra gelince açılır
+            await openProjectList();
             reordering = false;
-            // Hata olsa da listeyi veritabanındaki gerçek durumla eşitle
-            openProjectList();
+            $("#projectList").removeAttribute("aria-busy");
+            const current = $$("#projectList [data-id]").find(el => el.dataset.id === p.id);
+            if (current) {
+                const arrow = $("[data-move]:enabled", current);
+                const sameDirection = $(`[data-move="${move.dataset.move}"]:enabled`, current);
+                (sameDirection || arrow)?.focus();
+            }
         }
     }
 });
@@ -926,32 +907,21 @@ async function openPostList() {
     closePost();
     $("#postListPane").hidden = false;
     $("#postEditorPane").hidden = true;
-    const table = $("#postTable");
-    table.innerHTML = `<tbody><tr><td class="muted">Yükleniyor...</td></tr></tbody>`;
+    const table = $("#postList");
+    if (!table.children.length) table.innerHTML = `<p class="muted">Yükleniyor...</p>`;
     await drafts.settle();
     const { data, error } = await sb.from("posts").select("id, slug, title, kind, status, published_at, updated_at, file_name").order("updated_at", { ascending: false });
     if (error) return fail(error, "Yazılar yüklenemedi");
     posts = data;
     renderPostBackups();
-    table.innerHTML = posts.length ? `<thead><tr><th>Başlık</th><th>Tür</th><th>Durum</th><th>Tarih</th><th></th></tr></thead><tbody>
-        ${posts.map(p => `<tr data-id="${p.id}">
-            <td class="title-cell"><strong>${esc(p.title)}</strong><span>/${esc(p.slug)}${p.file_name ? ` · Ek: ${esc(p.file_name)}` : ""}</span></td>
-            <td>${POST_KIND_LABELS[p.kind]}</td>
-            <td><span class="status-pill ${p.status}">${p.status === "published" ? "Yayında" : "Taslak"}</span></td>
-            <td class="muted">${timeAgo(p.status === "published" ? p.published_at : p.updated_at)}</td>
-            <td><div class="actions">
-                ${p.status === "published" ? `<a class="btn small" href="../blog/yazi.html?s=${encodeURIComponent(p.slug)}" target="_blank" rel="noopener">Görüntüle</a>` : ""}
-                <button type="button" class="btn small" data-edit>Düzenle</button>
-            </div></td>
-        </tr>`).join("")}</tbody>`
-        : `<tbody><tr><td class="empty">Henüz yazı yok. "+ Yeni yazı" ile ilk yazınızı ya da raporunuzu ekleyin.</td></tr></tbody>`;
+    table.innerHTML = posts.map(p => postRowHtml(p)).join("") || '<p class="empty">Henüz yazı yok. "Yeni yazı" ile ilk yazınızı ya da raporunuzu ekleyin.</p>';
 }
 
 // Hiç kaydedilememiş ya da başka yerden silinmiş yazıların bu cihazdaki yedekleri
 function renderPostBackups() {
     const lost = backups.all().filter(b => !posts.some(p => p.id === b.id));
     $("#postBackups").innerHTML = lost.map(b => `<div class="note" data-id="${esc(b.id)}">
-        <span>Yalnızca bu cihazda: <strong>${esc(b.snap.title || UNTITLED)}</strong> · ${timeAgo(b.at)}</span>
+        <span>Yalnızca bu cihazda: <strong>${esc(b.snap.title || UNTITLED)}</strong>, ${timeAgo(b.at)}</span>
         <span class="actions"><button type="button" class="btn small" data-restore>Devam et</button><button type="button" class="btn small" data-drop>Sil</button></span>
     </div>`).join("");
 }
@@ -988,8 +958,8 @@ async function openPost(id) {
     openPostEditor(post);
 }
 
-$("#postTable").addEventListener("click", (event) => {
-    const row = event.target.closest("tr[data-id]");
+$("#postList").addEventListener("click", (event) => {
+    const row = event.target.closest("[data-id]");
     const button = event.target.closest("[data-edit]");
     if (row && button) busy(button, () => openPost(row.dataset.id).catch(error => fail(error, "Yazı açılamadı")));
 });
@@ -1023,7 +993,7 @@ function renderAttachment() {
     $("#attachmentBox").hidden = !attachment;
     if (!attachment) return;
     $("#attachmentName").textContent = attachment.file_name;
-    $("#attachmentInfo").textContent = ` · ${attachment.file_size > 1048576 ? `${(attachment.file_size / 1048576).toFixed(1)} MB` : `${Math.ceil(attachment.file_size / 1024)} KB`}`;
+    $("#attachmentInfo").textContent = `, ${attachment.file_size > 1048576 ? `${(attachment.file_size / 1048576).toFixed(1)} MB` : `${Math.ceil(attachment.file_size / 1024)} KB`}`;
 }
 
 function setCover(src) {
@@ -1438,27 +1408,28 @@ async function loadSources() {
     const { data, error } = await sb.from("news_sources").select("*").order("kind").order("name");
     if (error) return fail(error, "Kaynaklar yüklenemedi");
     sources = data;
-    $("#sourceTable").innerHTML = `<thead><tr><th>Etkin</th><th>Kaynak</th><th>Tür</th><th>Ağırlık</th><th>Durum</th><th></th></tr></thead><tbody>
-        ${sources.map(s => {
-            const ok = s.last_status === "ok";
-            const status = s.last_status ? `<span class="status-pill ${ok ? "ok" : s.last_status.startsWith("hata") ? "err" : ""}" title="${esc(s.last_status)}">${ok ? `${s.last_count ?? 0} yeni` : esc(s.last_status)}</span> <span class="muted small">${timeAgo(s.last_fetched_at)}</span>` : `<span class="muted small">henüz çekilmedi</span>`;
-            return `<tr data-id="${s.id}">
-                <td><input type="checkbox" class="check" data-s="enabled" ${s.enabled ? "checked" : ""} aria-label="Etkin"></td>
-                <td class="title-cell"><strong>${esc(s.name)}</strong><div class="url-cell" title="${esc(s.url)}">${esc(s.url)}</div></td>
-                <td><select class="input" data-s="kind">${Object.entries(KIND_LABELS).map(([k, l]) => `<option value="${k}" ${s.kind === k ? "selected" : ""}>${l}</option>`).join("")}</select></td>
-                <td><input type="number" class="input" data-s="weight" min="-5" max="5" value="${s.weight}" style="width:64px"></td>
-                <td>${status}</td>
-                <td><div class="actions">
-                    <button type="button" class="btn small" data-test>Test et</button>
-                    <button type="button" class="btn small danger" data-del>Sil</button>
-                </div></td>
-            </tr>`;
-        }).join("")}</tbody>`;
+    $("#sourceList").innerHTML = sources.map(s => {
+        const ok = s.last_status === "ok";
+        const status = ok ? `${s.last_count ?? 0} yeni, ${timeAgo(s.last_fetched_at)}` : s.last_status || "Henüz çekilmedi";
+        return `<div class="source-row" data-id="${esc(s.id)}">
+            <input type="checkbox" data-s="enabled" ${s.enabled ? "checked" : ""} aria-label="Etkin">
+            <div class="source-info"><strong>${esc(s.name)}</strong>
+                <div class="url-cell muted" title="${esc(s.url)}">${esc(s.url)}</div>
+                <span class="status-pill ${s.last_status?.startsWith("hata") ? "err" : ""}">${esc(status)}</span>
+            </div>
+            <div class="source-controls">
+                <select class="input" aria-label="Tür" data-s="kind">${Object.entries(KIND_LABELS).map(([k, l]) => `<option value="${k}" ${s.kind === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+                <label>Ağırlık<input type="number" class="input" data-s="weight" min="-5" max="5" value="${esc(s.weight)}"></label>
+                <button type="button" class="btn" data-test>Test et</button>
+                <button type="button" class="btn danger" data-del>Sil</button>
+            </div>
+        </div>`;
+    }).join("");
 }
 
-$("#sourceTable").addEventListener("change", async (event) => {
+$("#sourceList").addEventListener("change", async (event) => {
     const field = event.target.dataset.s;
-    const row = event.target.closest("tr[data-id]");
+    const row = event.target.closest("[data-id]");
     if (!field || !row) return;
     let value = field === "enabled" ? event.target.checked : event.target.value;
     if (field === "weight") value = Math.max(-5, Math.min(5, Number(value) || 0));
@@ -1479,8 +1450,8 @@ async function testSource(id, button) {
     });
 }
 
-$("#sourceTable").addEventListener("click", async (event) => {
-    const row = event.target.closest("tr[data-id]");
+$("#sourceList").addEventListener("click", async (event) => {
+    const row = event.target.closest("[data-id]");
     if (!row) return;
     const s = sources.find(x => String(x.id) === row.dataset.id);
     if (event.target.closest("[data-test]")) return testSource(s.id, event.target.closest("button"));
@@ -1704,19 +1675,17 @@ async function loadDevices() {
     if (error) return fail(error, "Cihazlar yüklenemedi");
     const reg = pushSupported ? await getRegistration().catch(() => null) : null;
     const mine = reg ? (await reg.pushManager.getSubscription())?.endpoint : null;
-    $("#deviceTable").innerHTML = data.length ? `<thead><tr><th>Cihaz</th><th>Eklendi</th><th>Son başarılı gönderim</th><th></th></tr></thead><tbody>
-        ${data.map(d => `<tr data-id="${d.id}">
-            <td class="title-cell"><strong>${esc(d.device || "Bilinmeyen cihaz")}</strong>${d.endpoint === mine ? `<span>bu cihaz</span>` : ""}${d.failure_count ? `<span> · ${d.failure_count} başarısız deneme</span>` : ""}</td>
-            <td class="muted">${timeAgo(d.created_at)}</td>
-            <td class="muted">${d.last_success_at ? timeAgo(d.last_success_at) : "henüz yok"}</td>
-            <td><div class="actions"><button type="button" class="btn small danger" data-remove-device>Kaldır</button></div></td>
-        </tr>`).join("")}</tbody>`
-        : `<tbody><tr><td class="empty">Henüz kayıtlı cihaz yok. Telefonunuzdan paneli açıp "Bu cihazda bildirimleri aç" düğmesine basın.</td></tr></tbody>`;
+    $("#deviceList").innerHTML = data.map(d => `<div class="device-row" data-id="${esc(d.id)}">
+        <div><strong>${esc(d.device || "Bilinmeyen cihaz")}</strong>${d.endpoint === mine ? " (bu cihaz)" : ""}
+            <p class="muted">Eklendi ${timeAgo(d.created_at)}, ${d.last_success_at ? "son gönderim " + timeAgo(d.last_success_at) : "henüz gönderim yok"}${d.failure_count ? `, ${d.failure_count} başarısız deneme` : ""}</p>
+        </div>
+        <button type="button" class="btn danger" data-remove-device>Kaldır</button>
+    </div>`).join("") || '<p class="empty">Henüz kayıtlı cihaz yok. Telefonunuzdan paneli açıp "Bu cihazda bildirimleri aç" düğmesine basın.</p>';
 }
 
-$("#deviceTable").addEventListener("click", async (event) => {
+$("#deviceList").addEventListener("click", async (event) => {
     if (!event.target.closest("[data-remove-device]")) return;
-    const row = event.target.closest("tr[data-id]");
+    const row = event.target.closest("[data-id]");
     if (!confirm("Bu cihaz bildirim listesinden kaldırılsın mı?")) return;
     const { data, error } = await sb.from("push_subscriptions").delete().eq("id", row.dataset.id).select("id");
     if (error || !data?.length) return fail(error || new Error("Yetki yok."), "Kaldırılamadı");
@@ -1732,9 +1701,9 @@ async function loadNotifyLog() {
     if (error) return fail(error, "Bildirim geçmişi yüklenemedi");
     $("#notifyLog").innerHTML = data.length ? data.map(l => `
         <div class="log-item">
-            <span class="status-pill ${l.kind === "digest" ? "featured" : l.kind === "test" ? "" : "ok"}">${NOTIFY_KIND_LABELS[l.kind]}</span>
-            <div><strong>${esc(l.title)}</strong>${l.body ? `<p class="muted small">${esc(l.body).replace(/\n/g, "<br>")}</p>` : ""}</div>
-            <span class="muted small">${timeAgo(l.created_at)} · ${l.sent} gönderildi${l.failed ? `, ${l.failed} hata` : ""}</span>
+            <strong>${esc(l.title)}</strong>
+            ${l.body ? `<p>${esc(l.body).replace(/\n/g, "<br>")}</p>` : ""}
+            <p class="muted">${esc(NOTIFY_KIND_LABELS[l.kind])}, ${timeAgo(l.created_at)}, ${l.sent} gönderildi${l.failed ? `, ${l.failed} hata` : ""}</p>
         </div>`).join("")
         : `<p class="empty">Henüz bildirim gönderilmedi.</p>`;
 }

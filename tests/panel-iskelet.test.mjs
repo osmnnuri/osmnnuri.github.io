@@ -67,3 +67,32 @@ test("Eski HUD kaydı, merkez ve cihaz teması", () => {
     assert.equal(setTheme("cihaz"), "Cihaza uygun");
     assert.ok(!data.has("ony-tema"));
 });
+
+test("Panel listeleri ve haber süzgeci", () => {
+    assert.doesNotMatch(html, /<table\b/i);
+    assert.doesNotMatch(read("admin.js"), /tr\[data-id\]|function\s+(timeAgo|esc)\b/);
+    assert.doesNotMatch(read("admin.css"), /Paket 3/);
+    const filter = html.match(/<details id="newsFilter">([\s\S]*?)<\/details>/);
+    assert.ok(filter);
+    for (const id of ["interestChips", "newsSort", "newsRelevant"]) {
+        assert.ok(filter[1].includes(`id="${id}"`), id);
+    }
+});
+
+test("rapor kapanınca değil, açılınca okundu sayılır", () => {
+    const source = read("admin.js").match(/\$\("#reportDetails"\)\.addEventListener\("toggle", ([\s\S]*?\n})\);/)[1];
+    const written = new Map(), pushed = [], elements = { "#reportSelect": { value: "2" }, "#reportNew": { hidden: false } };
+    const onToggle = runInNewContext(`(${source})`, {
+        $: key => elements[key], reports: [{ id: 2 }],
+        readReports: () => [...written.keys()].map(key => Number(key.slice(12))),
+        localStorage: { setItem: (key, value) => written.set(key, value) },
+        window: { PREFS: { push: (key, ids) => pushed.push([key, ...ids]) } }
+    });
+    onToggle({ target: { open: false } });
+    assert.deepEqual([written.size, elements["#reportNew"].hidden], [0, false]);
+    onToggle({ target: { open: true } });
+    onToggle({ target: { open: true } });
+    assert.deepEqual([...written.keys()], ["report-read-2"]);
+    assert.deepEqual(pushed, [["reportsRead", 2]]);
+    assert.equal(elements["#reportNew"].hidden, true);
+});

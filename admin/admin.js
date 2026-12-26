@@ -222,15 +222,20 @@ function route() {
     dirty = false;
     currentView = name;
     $$(".view").forEach(v => { v.hidden = v.dataset.view !== name; });
-    $$(".side-nav a").forEach(a => a.classList.toggle("current", a.dataset.view === name));
+    $$(".side-nav a").forEach(a => {
+        if (a.classList.toggle("current", a.dataset.view === name)) {
+            a.setAttribute("aria-current", "page");
+            document.title = a.querySelector("span").textContent + " | ONY Panel";
+        } else {
+            a.removeAttribute("aria-current");
+        }
+    });
     ({ haberler: openNews, projeler: openProjectList, blog: openPostList, kaynaklar: openSources, bildirimler: openNotifications })[name]();
     toTop();
 }
 
-// Sayfa kaymaz; her bölüm kendi penceresinin içinde kayar (space.js)
 function toTop() {
-    const body = $(".view:not([hidden])")?.closest(".win-body");
-    if (body) body.scrollTop = 0; else window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
 }
 
 window.addEventListener("hashchange", route);
@@ -297,9 +302,9 @@ function newsItemHtml(n) {
             ${(n.matched || []).length ? `<div class="tag-row">${n.matched.map(m => `<span>${esc(m)}</span>`).join("")}</div>` : ""}
         </div>
         <div class="news-actions">
-            <button type="button" class="icon-btn${n.status === "saved" ? " on" : ""}" data-act="save">${n.status === "saved" ? "★ Kaydedildi" : "☆ Kaydet"}</button>
-            <button type="button" class="icon-btn" data-act="draft">✎ Nota çevir</button>
-            <button type="button" class="icon-btn" data-act="dismiss">✕ Gizle</button>
+            <button type="button" class="icon-btn${n.status === "saved" ? " on" : ""}" data-act="save">${n.status === "saved" ? "Kaydedildi" : "Kaydet"}</button>
+            <button type="button" class="icon-btn" data-act="draft">Nota çevir</button>
+            <button type="button" class="icon-btn" data-act="dismiss">Gizle</button>
         </div>
     </article>`;
 }
@@ -501,7 +506,7 @@ $("#newsList").addEventListener("click", async (event) => {
             const saved = item.classList.toggle("is-saved");
             item.classList.add("is-read");
             actionEl.classList.toggle("on", saved);
-            actionEl.textContent = saved ? "★ Kaydedildi" : "☆ Kaydet";
+            actionEl.textContent = saved ? "Kaydedildi" : "Kaydet";
             await setNewsStatus(id, saved ? "saved" : "read");
             if (!saved && news.kind === "saved") item.remove();
             loadNewsStats();

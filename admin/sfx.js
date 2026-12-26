@@ -1,9 +1,9 @@
 // ONY Panel ses efektleri: tüm sesler Web Audio ile anında sentezlenir (dosya indirilmez).
-// Tek yerden çalınır: window.SFX.play("tap"). Ayarlardaki "Ses efektleri" kapalıysa sessiz kalır.
+// Tek yerden çalınır: window.SFX.play("tap"). Ayarlardaki "Ses efektleri" varsayılan olarak kapalıdır.
 // Tarayıcılar ilk dokunuştan önce ses çalmaya izin vermez; o ana kadarki sesler kuyruğa alınmadan atlanır.
 (() => {
     let ctx = null, master = null, noiseBuf = null;
-    const enabled = () => window.HUD?.settings?.sfx !== false;
+    const enabled = () => window.HUD?.settings?.sounds === true;
 
     function audio() {
         if (ctx) return ctx;

@@ -148,6 +148,7 @@ class Query {
     gte(c, v) { return this.filter("gte", c, v); }
     contains(c, v) { return this.filter("contains", c, v); }
     or() { return this; }
+    abortSignal() { return this; }
 
     order(column, { ascending = true, nullsFirst = false } = {}) {
         this.orders.push({ column, ascending, nullsFirst });

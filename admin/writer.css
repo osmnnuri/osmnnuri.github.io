@@ -38,7 +38,7 @@
 
 .w-tools::-webkit-scrollbar { display: none; }
 
-.w-tools button, .w-tools label { flex: none; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 10px; background: none; border: 1px solid transparent; color: var(--text); font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; touch-action: pan-x; user-select: none; -webkit-user-select: none; }
+.w-tools button, .w-tools label { flex: none; display: grid; place-items: center; align-content: center; min-width: 44px; height: 44px; padding: 0 10px; background: none; border: 1px solid transparent; color: var(--text); font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; touch-action: pan-x; user-select: none; -webkit-user-select: none; }
 
 .w-tools button:active, .w-tools label:active { background: var(--surface); color: var(--accent); }
 

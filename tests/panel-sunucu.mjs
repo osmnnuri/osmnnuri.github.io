@@ -27,6 +27,7 @@ createServer(async (req, res) => {
         const path = decodeURIComponent(req.url.split("?")[0]).replaceAll("\\", "/");
         if (path.split("/").some(part => part.startsWith(".")) || path.includes(":")) return fail(403);
         res.setHeader("Cache-Control", "no-store");
+        res.setHeader("Access-Control-Allow-Origin", "*"); // GitHub Pages de gönderir; yalıtılmış önizleme görselleri okuyabilsin
         let file = await realpath(join(root, path));
         if ((await stat(file)).isDirectory()) file = await realpath(join(file, "index.html"));
         const local = relative(root, file);

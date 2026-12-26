@@ -111,7 +111,6 @@ legend { font-weight: 600; }
     max-width: min(400px, 90vw);
 }
 .toast { background: var(--surface); border: 1px solid var(--border); padding: 14px; border-radius: 5px; }
-.ai { display: none } /* Paket 4'te kalkar */
 
 .sidebar {
     position: fixed;
@@ -330,4 +329,79 @@ details summary { cursor: pointer; min-height: 44px; padding-top: 9px; }
 
 @media (max-width: 360px) {
     .source-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.ai {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 450;
+    width: 360px;
+    background: var(--bg);
+    color: var(--text);
+    border-left: 1px solid var(--border);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+.ai header, #aiHints, #aiForm {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.ai header { align-items: baseline; }
+.ai header button { margin-left: auto; }
+#aiStatus, #aiLog .you, #aiInterim { color: var(--muted); }
+#aiLog {
+    flex: 1 1 0;
+    min-height: 60px;
+    overflow-y: auto;
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    padding: 14px 0;
+    white-space: pre-line;
+    scrollbar-width: thin;
+}
+#aiInterim { max-height: 15vh; overflow-y: auto; }
+#aiHints { gap: 0 18px; margin-bottom: 6px; }
+.ai button { min-width: 44px; }
+#aiForm button {
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+}
+#aiMic[aria-pressed="true"] { border-color: var(--accent); }
+#aiInput { flex: 1 1 120px; min-width: 0; font-size: 16px; }
+
+@media (min-width: 821px) {
+    .nova-btn [data-ai-name] { display: none; }
+}
+@media (min-width: 1181px) {
+    body:has(.ai:not([hidden])) #main { margin-right: 360px; }
+    body:has(.ai:not([hidden])) .writer { width: calc(100% - 360px); }
+}
+@media (min-width: 1181px) and (max-width: 1500px) {
+    body:has(.ai:not([hidden])) .editor-grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* Bildirim yazısı Nova'nın yazı alanını örtmesin */
+@media (min-width: 821px) {
+    body:has(.ai:not([hidden])) .toast-stack { right: 396px; }
+}
+@media (min-width: 821px) and (max-width: 1180px) {
+    .ai { width: 380px; box-shadow: -12px 0 32px #0003; }
+}
+@media (max-width: 820px) {
+    .nova-btn [data-ai-ask] { display: none; }
+    body:has(.ai:not([hidden])) .toast-stack { top: calc(68px + env(safe-area-inset-top)); bottom: auto; }
+    .ai {
+        inset: 0;
+        width: auto;
+        border: 0;
+        padding: calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right))
+                 calc(18px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+    }
 }

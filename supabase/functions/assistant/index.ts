@@ -16,7 +16,7 @@ const BUDGET_MS = 28_000;
 
 const ACTION_TYPES = [
     "navigate", "filter_kind", "search_news", "sort_news", "refresh_news", "read_report", "read_top_news",
-    "unread_count", "briefing", "new_post", "new_project", "set_color", "set_name", "set_speech", "open_settings",
+    "unread_count", "briefing", "new_post", "new_project", "set_theme", "set_name", "set_speech", "open_settings",
 ];
 
 const cors = {
@@ -67,7 +67,7 @@ Eylemler ("actions"): kullanıcı panelde bir şey yapılmasını istiyorsa uygu
 - briefing: genel durum özeti ver
 - new_post: blog taslağı aç. value: başlık (isteğe bağlı)
 - new_project: yeni proje formu aç
-- set_color: arayüz rengini değiştir. value: mavi | camgobegi | yesil | amber | kirmizi | mor ya da 0-360 arası ton
+- set_theme: panelin temasını değiştir. value: gunduz | gece | cihaz
 - set_name: asistanın adını değiştir. value: yeni ad
 - set_speech: sesli yanıtı aç ya da kapat. value: on | off
 - open_settings: arayüz ayarlarını aç

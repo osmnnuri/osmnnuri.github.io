@@ -44,6 +44,11 @@ test("Eski HUD kaydı, merkez ve cihaz teması", () => {
     let changes = 0;
     const window = { dispatchEvent() { changes++; }, PREFS: { register(key, api) { this.api = api; }, push() {} } };
     runInNewContext(read("hud.js"), { window, document, localStorage, CustomEvent: class {} });
+    assert.ok(!("presets" in window.HUD) && !("setColor" in window.HUD));
+    for (const [name, label] of Object.entries({
+        Nova: "Nova'ya sor", Atlas: "Atlas'a sor", Zeynep: "Zeynep'e sor",
+        Ömer: "Ömer'e sor", Deniz: "Deniz'e sor", Ali: "Ali'ye sor", R2D2: "R2D2 ile konuş"
+    })) assert.equal(window.HUD.askLabel(name), label);
     const { settings, set, setTheme } = window.HUD;
     const expected = { name: "Atlas", voice: "", rate: 1.2, speak: true, sounds: false, wake: false };
     assert.deepEqual({ ...settings }, expected);
@@ -95,4 +100,49 @@ test("rapor kapanınca değil, açılınca okundu sayılır", () => {
     assert.deepEqual([...written.keys()], ["report-read-2"]);
     assert.deepEqual(pushed, [["reportsRead", 2]]);
     assert.equal(elements["#reportNew"].hidden, true);
+});
+
+test("Nova komutları ve tema bağlamı", () => {
+    const source = read("assistant.js");
+    const edge = read("../supabase/functions/assistant/index.ts");
+    const types = edge.match(/const ACTION_TYPES = [^;]+/)[0];
+    assert.match(types, /set_theme/);
+    assert.doesNotMatch(types, /set_color/);
+    assert.doesNotMatch(source, /SPACE|aiHex|requestAnimationFrame|S\.motion|set_color|Kokpit|Altıgen|Genel görünüm/);
+    assert.doesNotMatch(html, /Paket 4|\bhex\b|class="[^"]*\bcon-/);
+    const themeOf = runInNewContext(source.match(/const themeOf = (\(f\) => \{[\s\S]*?\r?\n    \})/)[1]);
+    for (const [value, inputs] of Object.entries({
+        gece: ["gece temasina gec", "karanlik mod", "koyu gorunum", "geceye gec", "karanliga gec"],
+        gunduz: ["gunduz moduna gec", "acik tema", "aydinlik gorunum", "gunduze gec", "aydinliga gec"],
+        cihaz: ["temayi cihaza uydur", "otomatik tema", "sistem modu"],
+        "": ["iyi geceler", "gece yarisi haberleri", "sessiz mod", "acik kaynak ara"]
+    })) {
+        for (const input of inputs) assert.equal(themeOf(input), value, input);
+    }
+});
+
+test("Nova açık düzenleyiciyi sormadan sıfırlamaz", () => {
+    const source = read("assistant.js");
+    const body = source.match(/function leaveEditor\(view\) \{[\s\S]*?\r?\n    \}/)?.[0];
+    assert.ok(body, "leaveEditor yok");
+    const run = (open, accepts) => {
+        let asked = 0;
+        const pane = { hidden: !open };
+        const back = { closest: () => pane, click() { asked++; if (accepts) pane.hidden = true; } };
+        return [runInNewContext(`(${body})`, { $: () => back })("projeler"), asked];
+    };
+    assert.deepEqual(run(false, false), [true, 0]);
+    assert.deepEqual(run(true, false), [false, 1]);
+    assert.deepEqual(run(true, true), [true, 1]);
+    for (const [action, view] of [["new_post", "blog"], ["new_project", "projeler"]]) {
+        assert.match(source, new RegExp(`async ${action}\\([a-z]*\\) \\{\\s+if \\(!await goTo\\("${view}"\\) \\|\\| !leaveEditor\\("${view}"\\)\\) return stayed;`));
+    }
+});
+
+test("Nova selam verir, temas sözcüğünü tema sanmaz", () => {
+    const source = read("assistant.js");
+    assert.match(source, /"Merhaba\. Dinliyorum\."/);
+    const asks = new RegExp(source.match(/\[f => \/(.+?)\/\.test\(f\), \(\) => themeQuestion\]/)[1]);
+    for (const text of ["temayi degistir", "tema"]) assert.ok(asks.test(text), text);
+    for (const text of ["temas kur", "bu haberin temasi ne"]) assert.ok(!asks.test(text), text);
 });

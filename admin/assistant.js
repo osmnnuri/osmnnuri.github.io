@@ -9,16 +9,14 @@
     const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const canSpeak = "speechSynthesis" in window;
-    const isMobile = /Android|iPhone|iPad|iPod/.test(navigator.userAgent);
-
-    // Asistan kokpitin alt ortasındaki konsolda yaşar: solda konuşma, ortada altıgen (konuş düğmesi), sağda seçenekler
-    const ai = $("#ai"), hexBtn = $("#aiHexBtn"), hexCanvas = $("#aiHex"), logEl = $("#aiLog"), interimEl = $("#aiInterim"), micBtn = $("#aiMic");
-    const logBtn = $("#aiLogBtn"), optsBtn = $("#conOptsBtn");
-    const narrow = matchMedia("(max-width: 760px)");
+    const ai = $("#ai"), logEl = $("#aiLog"), interimEl = $("#aiInterim"), micBtn = $("#aiMic");
+    const toggle = $("[data-nova-open]");
+    const mobile = matchMedia("(max-width: 820px)");
+    const viewport = window.visualViewport;
 
     // ===== Durum =====
     let state = "idle"; // idle | listening | thinking | speaking
-    const STATUS = { idle: "Hazır", listening: "Dinliyorum", thinking: "İşleniyor", speaking: "Konuşuyor" };
+    const STATUS = { idle: "Hazır", listening: "Dinliyor", thinking: "Düşünüyor", speaking: "Konuşuyor" };
 
     function setState(next) {
         if (next === "thinking" && state !== "thinking") sfx("think");
@@ -26,7 +24,7 @@
         ai.dataset.state = next;
         $("#aiStatus").textContent = next === "idle" && wakeRec ? `"Hey ${S.name}" bekleniyor` : STATUS[next];
         micBtn.setAttribute("aria-pressed", String(next === "listening"));
-        if (!S.motion) drawAll(performance.now());
+        micBtn.textContent = next === "listening" ? "Dinlemeyi bitir" : "Konuş";
     }
 
     // ===== Metin yardımcıları =====
@@ -50,12 +48,10 @@
 
     // ===== Ses efektleri =====
     // Sesler sfx.js'te sentezlenir; ayardaki "Ses efektleri" orada denetlenir
-    let audio; // mikrofon seviyesi ölçümü için
     const sfx = (kind) => window.SFX?.play(kind);
 
     // ===== Sesli yanıt =====
     let speakToken = 0;
-    let speakPulse = 0;
 
     function stopSpeaking() {
         speakToken++;
@@ -82,7 +78,7 @@
                 u.lang = "tr-TR";
                 if (voice) u.voice = voice;
                 u.rate = S.rate;
-                u.onboundary = () => { speakPulse = 1; sfx("chatter"); }; // her sözcükte dijital cıvıltı
+                u.onboundary = () => { sfx("chatter"); }; // her sözcükte dijital cıvıltı
                 u.onend = next;
                 u.onerror = () => resolve();
                 speechSynthesis.speak(u);
@@ -91,149 +87,59 @@
         });
     }
 
-    // ===== Mikrofon seviyesi (hologram dalgası için; yalnızca masaüstünde, dinlerken) =====
-    let meter = null;
-    let micLevel = 0;
+    const history = [];
 
-    async function startMeter() {
-        if (isMobile || !navigator.mediaDevices?.getUserMedia || meter) return;
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            if (state !== "listening") return stream.getTracks().forEach(t => t.stop());
-            audio ||= new AudioContext();
-            const analyser = audio.createAnalyser();
-            analyser.fftSize = 256;
-            audio.createMediaStreamSource(stream).connect(analyser);
-            meter = { stream, analyser, data: new Uint8Array(analyser.frequencyBinCount) };
-        } catch { /* izin yoksa dalga benzetimle çizilir */ }
+    function resizePanel() {
+        const full = mobile.matches && !ai.hidden;
+        const atEnd = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 40; // yukarıyı okurken alta atlamasın
+        $("#appView").inert = full;
+        ai.style.top = full && viewport ? viewport.offsetTop + "px" : "";
+        ai.style.height = full && viewport ? viewport.height + "px" : "";
+        if (atEnd) logEl.scrollTop = logEl.scrollHeight;
     }
 
-    function stopMeter() {
-        meter?.stream.getTracks().forEach(t => t.stop());
-        meter = null;
-        micLevel = 0;
-    }
-
-    // ===== Hologram çizimi =====
-    const TAU = Math.PI * 2;
-    let color = "#5cc8ff";
-    let phase = 0, level = 0.1, lastFrame = 0;
-
-    function readColor() { color = getComputedStyle(hexBtn).color; }
-
-    function draw(canvas, t) {
-        const size = canvas.clientWidth;
-        if (!size) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        if (canvas.width !== Math.round(size * dpr)) canvas.width = canvas.height = Math.round(size * dpr);
-        const g = canvas.getContext("2d");
-        g.setTransform(dpr, 0, 0, dpr, 0, 0);
-        g.clearRect(0, 0, size, size);
-        const c = size / 2, R = c - 3;
-        g.strokeStyle = g.fillStyle = g.shadowColor = color;
-        g.shadowBlur = size / 12;
-
-        const arc = (r, from, len, alpha, width, dash = []) => {
-            g.globalAlpha = alpha;
-            g.lineWidth = width;
-            g.setLineDash(dash);
-            g.beginPath();
-            g.arc(c, c, r, from, from + len);
-            g.stroke();
-        };
-        arc(R, phase * 0.3, TAU, 0.4, 1, [2, 5]);
-        for (let k = 0; k < 3; k++) arc(R * 0.86, phase + k * TAU / 3, 1.45, 0.95, Math.max(1.5, size / 50));
-        for (let k = 0; k < 2; k++) arc(R * 0.72, -phase * 1.6 + k * Math.PI, 2.2, 0.6, 1);
-        arc(R * 0.72, -phase * 1.6 + 2.5, 0.25, 1, Math.max(2, size / 36));
-
-        // Ses dalgası: çekirdeğin çevresinde ışınsal çubuklar
-        const bars = size < 100 ? 28 : 48;
-        g.setLineDash([]);
-        g.lineWidth = Math.max(1, size / 80);
-        g.globalAlpha = 0.85;
-        g.beginPath();
-        for (let i = 0; i < bars; i++) {
-            const a = (i / bars) * TAU + phase * 0.2;
-            const wave = 0.35 + 0.65 * Math.abs(Math.sin(i * 1.7 + t * 0.006) * Math.cos(i * 0.6 - t * 0.004));
-            const r0 = R * 0.4, r1 = r0 + R * (0.03 + 0.24 * level * wave);
-            g.moveTo(c + Math.cos(a) * r0, c + Math.sin(a) * r0);
-            g.lineTo(c + Math.cos(a) * r1, c + Math.sin(a) * r1);
+    function openPanel({ focus = false } = {}) {
+        if (!HUD.appVisible) return;
+        if (ai.hidden) {
+            ai.hidden = false;
+            logEl.scrollTop = logEl.scrollHeight;
         }
-        g.stroke();
-
-        // Çekirdek
-        const core = R * (0.17 + 0.09 * level);
-        const glow = g.createRadialGradient(c, c, 0, c, c, core * 2);
-        glow.addColorStop(0, color);
-        glow.addColorStop(1, "transparent");
-        g.globalAlpha = 0.35 + 0.5 * level;
-        g.fillStyle = glow;
-        g.beginPath();
-        g.arc(c, c, core * 2, 0, TAU);
-        g.fill();
-        g.globalAlpha = 1;
-        g.fillStyle = color;
-        g.beginPath();
-        g.arc(c, c, core * 0.5, 0, TAU);
-        g.fill();
+        toggle.setAttribute("aria-expanded", "true");
+        viewport?.addEventListener("resize", resizePanel);
+        viewport?.addEventListener("scroll", resizePanel);
+        resizePanel();
+        if (focus) (matchMedia("(pointer: coarse)").matches ? micBtn : $("#aiInput")).focus();
     }
 
-    function drawAll(t) {
-        draw(hexCanvas, t);
+    function cancelListening() {
+        const active = rec;
+        rec = null;
+        active?.abort();
+        interimEl.textContent = "";
     }
 
-    function frame(t) {
-        requestAnimationFrame(frame);
-        if (!S.motion || document.hidden || ai.hidden) return;
-        const dt = Math.min(0.05, (t - lastFrame) / 1000);
-        lastFrame = t;
-        phase += dt * { idle: 0.35, listening: 0.8, thinking: 3, speaking: 0.6 }[state];
-
-        if (meter) {
-            meter.analyser.getByteFrequencyData(meter.data);
-            micLevel = Math.min(1, meter.data.reduce((a, b) => a + b, 0) / meter.data.length / 70);
+    function closePanel({ returnFocus = true } = {}) {
+        ai.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+        viewport?.removeEventListener("resize", resizePanel);
+        viewport?.removeEventListener("scroll", resizePanel);
+        resizePanel();
+        if (returnFocus) {
+            handling++;
+            awakeUntil = 0; // kapandıktan sonra duyulan söz adı geçmeden komut sayılmasın
+            stopSpeaking();
+            cancelListening();
+            setState("idle");
+            startWake();
+            toggle.focus();
         }
-        speakPulse *= 0.92;
-        const target = {
-            idle: 0.14 + 0.06 * Math.sin(t * 0.002),
-            listening: meter ? 0.2 + micLevel * 0.8 : 0.4 + 0.25 * Math.sin(t * 0.008),
-            thinking: 0.3,
-            speaking: 0.4 + 0.3 * speakPulse + 0.25 * Math.abs(Math.sin(t * 0.011)),
-        }[state];
-        level += (target - level) * 0.2;
-        drawAll(t);
     }
 
-    // ===== Konsol ve kayıt =====
-    const history = []; // edge function'a bağlam olarak giden son konuşmalar
-
-    // Masaüstünde konuşma konsolun solunda hep görünür; mobilde alttan açılan sayfadadır
-    function setSheet(name) {
-        if (name) ai.dataset.sheet = name; else ai.removeAttribute("data-sheet");
-        optsBtn.setAttribute("aria-expanded", String(name === "opts"));
+    function beforePageAction() {
+        if (mobile.matches) closePanel({ returnFocus: false });
     }
 
-    function setLog(on) {
-        ai.classList.toggle("is-log", on);
-        logBtn.setAttribute("aria-expanded", String(on));
-        logBtn.textContent = on ? "Kayıt ▾" : "Kayıt ▴";
-        logBtn.title = on ? "Konuşma kaydını küçült" : "Konuşma kaydını büyüt";
-        logEl.scrollTop = logEl.scrollHeight;
-    }
-
-    function openPanel() {
-        if (narrow.matches) setSheet("talk");
-        if (!S.motion) drawAll(performance.now());
-    }
-
-    const panelOpen = () => !!ai.dataset.sheet || ai.classList.contains("is-log");
-
-    function closePanel() {
-        setSheet(null);
-        setLog(false);
-    }
-
-    const greeting = () => `Merhaba, ben ${S.name}. Altıgene basıp konuşabilir ya da yazabilirsin. Neler yapabildiğimi görmek için "Ne yapabilirsin?" de.`;
+    const greeting = () => `Merhaba, ben ${S.name}. Konuş düğmesine basabilir ya da yazabilirsin. Neler yapabildiğimi görmek için "Ne yapabilirsin?" de.`;
 
     function greet() {
         // Selamlama kayda girmez: merkezdeki konuşma gelince yerini ona bırakır
@@ -296,12 +202,24 @@
     const db = () => window.panel.sb;
     const VIEW_NAMES = { haberler: "Haber Ağı", projeler: "Projeler", blog: "Blog", kaynaklar: "Kaynaklar", bildirimler: "Bildirimler" };
     const KIND_NAMES = { all: "Tüm öğeler", haber: "Haberler", ilan: "İlanlar", firsat: "Fırsatlar", saved: "Kaydedilenler" };
-    const currentView = () => $(".side-nav a.current")?.dataset.view || "haberler";
+    const currentView = () => $(".side-nav [aria-current]")?.dataset.view || "haberler";
+
+    const stayed = "Kaydedilmemiş değişiklik olduğu için bu sayfada kaldım.";
 
     async function goTo(view) {
-        if (currentView() === view) return;
+        beforePageAction();
+        if (currentView() === view) return true;
         location.hash = view;
-        await sleep(80); // admin.js yönlendirmesi bölümü açsın
+        await sleep(80);
+        return currentView() === view;
+    }
+
+    // Açık düzenleyici kendi "dön" düğmesiyle kapanır: kaydedilmemiş değişiklik varsa panel sorar
+    function leaveEditor(view) {
+        const back = $(`[data-back="${view}"]`);
+        const pane = back.closest('[id$="EditorPane"]');
+        if (!pane.hidden) back.click();
+        return pane.hidden;
     }
 
     const fire = (el, type) => el.dispatchEvent(new Event(type, { bubbles: true }));
@@ -322,37 +240,30 @@
     const ACTIONS = {
         async navigate(view) {
             if (!VIEW_NAMES[view]) return "";
-            await goTo(view);
-            window.SPACE?.overview(false);
-            return `${VIEW_NAMES[view]} açıldı.`;
-        },
-        async overview(on) {
-            window.SPACE?.overview(on !== false && on !== "off");
-            return on === false || on === "off" ? "Kokpite döndüm." : "Genel görünüm açıldı. Bir sayfa seçebilirsin.";
-        },
-        async reset_layout() {
-            window.SPACE?.reset();
-            return "Kokpit düzeni başlangıç sırasına döndü.";
+            if (!await goTo(view)) return stayed;
+            return VIEW_NAMES[view] + " açıldı.";
         },
         async rotate(direction) {
-            window.SPACE?.step(direction === "prev" ? -1 : 1);
-            return "";
+            const views = Object.keys(VIEW_NAMES);
+            const index = views.indexOf(currentView());
+            const step = direction === "prev" ? -1 : 1;
+            return ACTIONS.navigate(views[(index + step + views.length) % views.length]);
         },
         async filter_kind(kind) {
             if (!KIND_NAMES[kind]) return "";
-            await goTo("haberler");
+            if (!await goTo("haberler")) return stayed;
             $(`#newsKinds [data-kind="${kind}"]`).click();
             return `${KIND_NAMES[kind]} gösteriliyor.`;
         },
         async search_news(query) {
-            await goTo("haberler");
+            if (!await goTo("haberler")) return stayed;
             const input = $("#newsSearch");
             input.value = String(query || "").slice(0, 80);
             fire(input, "input");
             return input.value ? `"${input.value}" için arama yapıldı.` : "Arama temizlendi.";
         },
         async sort_news(order) {
-            await goTo("haberler");
+            if (!await goTo("haberler")) return stayed;
             const select = $("#newsSort");
             select.value = order === "new" ? "new" : "rank";
             fire(select, "change");
@@ -407,19 +318,22 @@
             ].filter(Boolean).join(" ");
         },
         async new_post(title) {
+            if (!await goTo("blog") || !leaveEditor("blog")) return stayed;
             $("#newPost").click(); // düzenleyici blog bölümünü kendisi açar
             const input = $('#postForm [name="title"]');
             if (title) { input.value = String(title).slice(0, 120); fire(input, "input"); }
             return title ? `"${input.value}" başlıklı taslak açıldı.` : "Yeni yazı taslağı açıldı.";
         },
         async new_project() {
-            await goTo("projeler");
+            if (!await goTo("projeler") || !leaveEditor("projeler")) return stayed;
             $("#newProject").click();
             return "Yeni proje formu açıldı.";
         },
-        async set_color(value) {
-            const label = HUD.setColor(fold(value));
-            return label ? `Arayüz rengi ${label} yapıldı.` : "Bu rengi tanımadım. Mavi, camgöbeği, yeşil, amber, kırmızı ya da mor diyebilirsin.";
+        async set_theme(value) {
+            const theme = fold(value ?? ""); // yapay zeka "Gündüz" de yazabilir
+            if (!HUD.setTheme(theme)) return themeQuestion;
+            if (theme === "cihaz") return "Tema artık cihazın ayarına uyuyor.";
+            return theme === "gece" ? "Gece temasına geçtim." : "Gündüz temasına geçtim.";
         },
         async set_name(value) {
             const name = String(value || "").trim().replace(/^./, ch => ch.toLocaleUpperCase("tr"));
@@ -436,11 +350,9 @@
             return "Arayüz ayarları açıldı.";
         },
         async scroll(direction) {
-            const box = window.SPACE?.scroller(); // ortadaki ekran kendi içinde kayar
-            const target = box || window;
-            const height = box ? box.clientHeight : innerHeight;
-            if (direction === "top") target.scrollTo({ top: 0, behavior: "smooth" });
-            else target.scrollBy({ top: height * 0.8 * (direction === "up" ? -1 : 1), behavior: "smooth" });
+            beforePageAction();
+            if (direction === "top") window.scrollTo({ top: 0, behavior: "auto" });
+            else window.scrollBy({ top: innerHeight * 0.8 * (direction === "up" ? -1 : 1), behavior: "auto" });
             return "";
         },
     };
@@ -452,15 +364,21 @@
 • "Haberleri yenile", "Hepsini okundu say", "Raporu şimdi oluştur"
 • "İlanları göster", "Yapay zeka ara", "En yeniye göre sırala"
 • "Projelere git", "Yeni yazı aç", "Yeni proje aç"
-• "Sonraki ekran", "Önceki ekran", "Genel görünüm", "Düzeni sıfırla"
-• "Rengi kırmızı yap", "Arayüz ayarlarını aç"
+• "Sonraki sayfa", "Önceki sayfa"
+• "Gece temasına geç", "Arayüz ayarlarını aç"
 • "Adın Atlas olsun", "Sesi kapat", "Sus"
 Bunların dışındaki soruları yapay zekaya sorarım. Silme ve yayınlama işlemlerini yapmam.`;
 
     // ===== Komut eşleştirme =====
     // Her kural: [koşul(f, raw) → eşleşirse doğru bir değer, çalıştır(eşleşme, f, raw) → söylenecek metin]
-    const COLOR_WORDS = HUD.presets.flatMap(p => p.words);
-    const findColor = (f) => f.split(" ").map(w => COLOR_WORDS.find(c => w.startsWith(c))).find(Boolean);
+    const themeQuestion = "Hangi tema? Gündüz, gece ya da cihaza uygun diyebilirsin.";
+    const themeOf = (f) => {
+        if (!/\b(tema|mod|gorunum)(?:si|u|a|ya|yi|una|unu|sina|sini|de|da|unda|inde|ini|e|i)?\b|\b(geceye|gunduze|karanliga|aydinliga) gec\b/.test(f)) return "";
+        if (/\b(gece|karanlik|koyu|karanliga|geceye)\b/.test(f)) return "gece";
+        if (/\b(gunduz|acik|aydinlik|aydinliga|gunduze)\b/.test(f)) return "gunduz";
+        if (/\b(cihaz|cihaza|otomatik|sistem)\b/.test(f)) return "cihaz";
+        return "";
+    };
     const VIEW_WORDS = [["bildirimler", /bildirim/], ["kaynaklar", /kaynak|ilgi alan/], ["projeler", /proje/], ["blog", /blog|yazilar/], ["haberler", /haber|ana sayfa|anasayfa/]];
     const NUMBERS = { iki: 2, uc: 3, dort: 4, bes: 5, alti: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10 };
     const NAV_VERB =/\b(git|gec|ac|goster|don|gidelim|gecelim)\b/;
@@ -470,12 +388,13 @@ Bunların dışındaki soruları yapay zekaya sorarım. Silme ve yayınlama işl
         [(f, raw) => raw.match(/(?:ad[ıi]n|ismin)\s+(?:art[ıi]k\s+|bundan sonra\s+)?(.+?)\s+olsun/i) || raw.match(/sana\s+(?:art[ıi]k\s+|bundan sonra\s+)?(.+?)\s+di(?:yece[gğ]im|yelim|yeyim)/i),
             m => ACTIONS.set_name(m[1])],
         [f => /\b(adin|ismin) ne\b|kimsin/.test(f), () => `Adım ${S.name}. Ayarlardan ya da "adın ... olsun" diyerek değiştirebilirsin.`],
-        [f => /ne yapabilirsin|neler yapabilirsin|yardim|komutlar/.test(f), () => ({ text: HELP, aloud: "Yapabildiklerimi listeledim. Rapor özetleyebilir, haberleri okuyup yenileyebilir, bölümler arasında gezebilir ve arayüz rengini değiştirebilirim." })],
+        [f => /ne yapabilirsin|neler yapabilirsin|yardim|komutlar/.test(f), () => ({ text: HELP, aloud: "Yapabildiklerimi listeledim. Rapor özetleyebilir, haberleri okuyup yenileyebilir, bölümler arasında gezebilir ve temayı değiştirebilirim." })],
         [f => /(sesi|sesli yaniti|konusmayi) (kapat|kis|kes)|sessiz mod/.test(f), () => ACTIONS.set_speech(false)],
         [f => /(sesi|sesli yaniti) ac|sesli (yanit|konus)/.test(f), () => ACTIONS.set_speech(true)],
         [f => /(arayuz|tema|asistan) ayar|^ayarlar(i ac)?$/.test(f), () => ACTIONS.open_settings()],
-        [f => (/renk|tema|arayuz/.test(f) || /\b(yap|olsun|gec|cevir|degistir)\b/.test(f)) && findColor(f), c => ACTIONS.set_color(c)],
-        [f => /\b(renk|rengi|tema|temayi)\b/.test(f), () => "Hangi renk? Mavi, camgöbeği, yeşil, amber, kırmızı ya da mor diyebilirsin."],
+        [f => /\b(renk|rengi)\b/.test(f), () => "Renk seçimi kalktı. " + themeQuestion],
+        [themeOf, value => ACTIONS.set_theme(value)],
+        [f => /\b(tema|temayi|temasini)\b/.test(f), () => themeQuestion],
         [f => /yeni (bir )?(yazi|blog|not|taslak)/.test(f), () => ACTIONS.new_post()],
         [f => /yeni (bir )?proje/.test(f), () => ACTIONS.new_project()],
         [f => /rapor/.test(f) && /olustur|hazirla|gonder|yeniden yaz/.test(f), () => ACTIONS.make_report()],
@@ -492,8 +411,6 @@ Bunların dışındaki soruları yapay zekaya sorarım. Silme ve yayınlama işl
         [f => /en yeni|tarihe gore/.test(f), () => ACTIONS.sort_news("new")],
         [f => /oncelige gore|puana gore/.test(f), () => ACTIONS.sort_news("rank")],
         [(f, raw) => raw.match(/^(?:haberlerde\s+)?(.+?)\s+(?:ara|arat|bul)[.!]?$/i) || (/haber|goster|listele/.test(f) && raw.match(/^(.+?)\s+(?:ile ilgili|hakk[ıi]nda)\b/i)), m => ACTIONS.search_news(m[1])],
-        [f => /(pencere|duzen|kokpit)\w* (sifirla|topla|toparla)|duzeni sifirla/.test(f), () => ACTIONS.reset_layout()],
-        [f => /genel gorunum|tum (pencereler|sayfalar|ekranlar)|(pencereleri|sayfalari|ekranlari) goster|kus bakisi/.test(f), (m, f) => ACTIONS.overview(!/kapat|cik/.test(f))],
         [f => /\b(sonraki|onceki|sagdaki|soldaki) (ekran|sayfa)/.test(f) || /^(ileri|geri)$/.test(f), (m, f) => ACTIONS.rotate(/onceki|soldaki|geri/.test(f) ? "prev" : "next")],
         [f => /asagi/.test(f) && "down" || /en uste|basa don/.test(f) && "top" || /yukari/.test(f) && "up", d => ACTIONS.scroll(d)],
         [f => (NAV_VERB.test(f) || f.split(" ").length <= 2) && VIEW_WORDS.find(([, re]) => re.test(f)), v => ACTIONS.navigate(v[0])],
@@ -505,13 +422,15 @@ Bunların dışındaki soruları yapay zekaya sorarım. Silme ve yayınlama işl
     ];
 
     // Toplu değişiklik ve bildirim gönderen eylemler yalnızca açık sabit komutla çalışır; yapay zeka tetikleyemez
-    const LOCAL_ONLY = ["mark_all_read", "make_report", "scroll", "overview", "reset_layout", "rotate"];
+    const LOCAL_ONLY = ["mark_all_read", "make_report", "scroll", "rotate"];
 
     // Tanınmayan cümle: yapay zekaya sor, döndürdüğü izinli eylemleri uygula
     async function askAI(raw) {
+        const turn = handling;
         const { data, error } = await db().functions.invoke("assistant", {
             body: { text: raw.slice(0, 500), name: S.name, view: currentView(), history: history.slice(0, -1) },
         });
+        if (turn !== handling) return ""; // bu arada Nova kapandı ya da yeni komut geldi; eylemler uygulanmaz
         if (error) {
             console.error(error);
             return error.context?.status === 404
@@ -553,12 +472,14 @@ Bunların dışındaki soruları yapay zekaya sorarım. Silme ve yayınlama işl
                 break;
             }
             if (!matched) reply = await askAI(raw);
+            if (turn !== handling) return;
             if (reply) {
                 if (typeof reply === "string") await say(reply);
                 else await say(reply.text, reply.aloud);
             }
         } catch (error) {
             console.error(error);
+            if (turn !== handling) return;
             sfx("err");
             await say(`Bunu yaparken bir hata oluştu: ${error.message || error}`);
         }
@@ -578,10 +499,12 @@ Bunların dışındaki soruları yapay zekaya sorarım. Silme ve yayınlama işl
         stopWake();
         stopSpeaking();
         let finalText = "", errorCode = "";
-        rec = new SR();
+        const active = new SR();
+        rec = active;
         rec.lang = "tr-TR";
         rec.interimResults = true;
         rec.onresult = (event) => {
+            if (rec !== active) return;
             let interim = "";
             for (let i = event.resultIndex; i < event.results.length; i++) {
                 if (event.results[i].isFinal) finalText += event.results[i][0].transcript;
@@ -591,8 +514,11 @@ Bunların dışındaki soruları yapay zekaya sorarım. Silme ve yayınlama işl
         };
         rec.onerror = (event) => { errorCode = event.error; };
         rec.onend = () => {
+            if (rec !== active) {
+                startWake();
+                return;
+            }
             rec = null;
-            stopMeter();
             if (finalText.trim()) return handle(finalText);
             setState("idle");
             interimEl.textContent = "";
@@ -603,19 +529,19 @@ Bunların dışındaki soruları yapay zekaya sorarım. Silme ve yayınlama işl
         try { rec.start(); } catch { rec = null; return; }
         setState("listening");
         sfx("on");
-        startMeter();
     }
 
     // ===== "Hey <ad>" ile uyanma (ayarlardan açılır) =====
     let wakeRec = null;
 
     function startWake() {
-        if (!SR || !S.wake || wakeRec || state !== "idle" || ai.hidden || document.hidden) return;
+        if (!SR || !S.wake || wakeRec || state !== "idle" || !HUD.appVisible || document.hidden) return;
         const r = new SR();
         r.lang = "tr-TR";
         r.continuous = true;
-        r.onresult = (event) => heard(event.results[event.results.length - 1][0].transcript);
+        r.onresult = (event) => wakeRec === r && heard(event.results[event.results.length - 1][0].transcript);
         r.onerror = (event) => {
+            if (wakeRec !== r) return;
             if (event.error === "not-allowed" || event.error === "service-not-allowed") {
                 HUD.set({ wake: false });
                 say("Mikrofon izni olmadığı için sesle uyanmayı kapattım.", false);
@@ -651,12 +577,9 @@ Bunların dışındaki soruları yapay zekaya sorarım. Silme ve yayınlama işl
     }
 
     // ===== Olaylar =====
-    hexBtn.addEventListener("click", listen);
-    logBtn.addEventListener("click", () => setLog(!ai.classList.contains("is-log")));
-    ai.addEventListener("console:slim", () => setLog(false));
-    optsBtn.addEventListener("click", () => setSheet(ai.dataset.sheet === "opts" ? null : "opts"));
-    document.querySelectorAll("[data-sheet-close]").forEach(b => b.addEventListener("click", closePanel));
-    narrow.addEventListener("change", closePanel);
+    toggle.addEventListener("click", () => ai.hidden ? openPanel({ focus: true }) : closePanel());
+    $("[data-sheet-close]").addEventListener("click", () => closePanel());
+    mobile.addEventListener("change", resizePanel);
     micBtn.addEventListener("click", listen);
     $("#aiForm").addEventListener("submit", (event) => {
         event.preventDefault();
@@ -671,15 +594,22 @@ Bunların dışındaki soruları yapay zekaya sorarım. Silme ve yayınlama işl
     });
 
     document.addEventListener("keydown", (event) => {
-        if (ai.hidden) return;
+        if (!HUD.appVisible) return;
         if (event.ctrlKey && event.code === "Space") { event.preventDefault(); listen(); }
-        else if (event.key === "Escape" && !$("#hudSettings").open) {
-            if (state === "speaking") stopSpeaking(); else if (panelOpen()) closePanel();
+        else if (event.key === "Escape" && !$("dialog[open]")) {
+            if (state === "speaking") {
+                stopSpeaking();
+                setState("idle");
+                startWake();
+            } else if (state === "listening") {
+                cancelListening();
+                setState("idle");
+                startWake();
+            } else if (!ai.hidden) closePanel();
         }
     });
 
     window.addEventListener("hud:change", (event) => {
-        readColor();
         if ("name" in event.detail) renameGreeting();
         if ("wake" in event.detail || "name" in event.detail) { stopWake(); startWake(); }
         if ("speak" in event.detail && !S.speak) stopSpeaking();
@@ -687,13 +617,20 @@ Bunların dışındaki soruları yapay zekaya sorarım. Silme ve yayınlama işl
     });
 
     function onApp(visible) {
-        ai.hidden = !visible;
-        if (visible) { readColor(); greet(); startWake(); if (!S.motion) requestAnimationFrame(drawAll); }
-        else { stopWake(); stopSpeaking(); rec?.abort(); closePanel(); }
+        closePanel({ returnFocus: false });
+        if (visible) {
+            greet();
+            startWake();
+        } else {
+            handling++;
+            stopWake();
+            stopSpeaking();
+            cancelListening();
+            setState("idle");
+        }
     }
     window.addEventListener("hud:app", (event) => onApp(event.detail));
     document.addEventListener("visibilitychange", () => { if (document.hidden) stopWake(); else startWake(); });
 
     if (HUD.appVisible) onApp(true);
-    requestAnimationFrame(frame);
 })();

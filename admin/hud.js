@@ -99,9 +99,17 @@
         if (!dialog.open) dialog.showModal();
     }
 
+    function askLabel(ad) {
+        const vowel = ad.toLocaleLowerCase("tr").match(/[aeıioöuü]/g)?.at(-1);
+        if (!vowel) return ad + " ile konuş";
+        const suffix = /[aıou]/.test(vowel) ? "a" : "e";
+        const buffer = /[aeıioöuü]$/i.test(ad.toLocaleLowerCase("tr")) ? "y" : "";
+        return ad + "'" + buffer + suffix + " sor";
+    }
+
     const hud = window.HUD = {
         settings, set, setTheme, appVisible: false, openSettings,
-        presets: [], setColor: () => null // assistant.js yenilenince kalkar
+        askLabel
     };
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -167,6 +175,7 @@
                 if (field.type === "checkbox") field.checked = settings[key];
                 else if (field !== document.activeElement) field.value = settings[key];
             }
+            document.querySelectorAll("[data-ai-ask]").forEach(el => { el.textContent = askLabel(settings.name); });
             document.querySelectorAll("[data-ai-name]").forEach(el => { el.textContent = settings.name; });
         };
         form.addEventListener("change", ({ target }) => {

@@ -15,11 +15,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..600&display=swap">
-    <link rel="stylesheet" href="admin.css?v=7">
+    <link rel="stylesheet" href="admin.css?v=8">
     <link rel="stylesheet" href="writer.css?v=2">
     <script src="sync.js?v=1"></script>
-    <script src="hud.js?v=3"></script>
-    <script src="sfx.js?v=2"></script>
+    <script src="hud.js?v=4"></script>
+    <script src="sfx.js?v=3"></script>
 </head>
 <body>
     <div id="boot" aria-hidden="true"><svg class="ony" aria-hidden="true" viewBox="0 0 238 122"><circle cx="40" cy="40" r="30"/><path d="M108 80V40A30 30 0 0 1 168 40A30 30 0 0 0 228 40V0V82A30 30 0 0 1 198 112H188"/></svg></div>
@@ -54,7 +54,7 @@
                 <a href="#kaynaklar" data-view="kaynaklar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4H20V20H4ZM9 4V20M12 9H17M12 13H17"/></svg><span>Kaynaklar</span></a>
                 <a href="#bildirimler" data-view="bildirimler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17H20L18 14V10A6 6 0 0 0 6 10V14ZM10 20Q12 23 14 20"/></svg><span>Bildirimler</span></a>
             </nav>
-            <button type="button" class="nova-btn" data-nova-open disabled><span data-ai-name>Nova</span></button>
+            <button type="button" class="nova-btn" data-nova-open aria-expanded="false" aria-controls="ai"><span data-ai-ask>Nova'ya sor</span><span data-ai-name>Nova</span></button>
             <button type="button" id="menuBtn" aria-expanded="false" aria-controls="sideFoot">Menü</button>
             <div class="side-foot" id="sideFoot">
                 <span id="userEmail"></span>
@@ -511,45 +511,25 @@
 
         </form>
     </dialog>
-    <section class="ai console" id="ai" data-state="idle" aria-label="Asistan konsolu" hidden>
-        <div class="con-talk" id="aiTalk">
-            <header class="con-head">
-                <span class="con-label"><span data-ai-name></span> · Kontrol paneli</span>
-                <button type="button" class="con-mini" id="aiLogBtn" aria-expanded="false" aria-controls="aiLog" title="Konuşma kaydını büyüt">Kayıt ▴</button>
-                <button type="button" class="con-mini con-close" data-sheet-close aria-label="Kapat">✕</button>
-            </header>
-            <div class="ai-log" id="aiLog" aria-live="polite"></div>
-            <p class="ai-interim" id="aiInterim"></p>
-            <form class="ai-form" id="aiForm" autocomplete="off">
-                <input class="input" id="aiInput" placeholder="Komut yazın..." aria-label="Asistana komut yazın">
-                <button type="button" id="aiMic" aria-label="Sesle komut ver" aria-pressed="false" title="Sesle komut ver (Ctrl+Boşluk)">●</button>
-                <button type="submit" aria-label="Gönder">➤</button>
-            </form>
-        </div>
-
-        <div class="con-core">
-            <button type="button" class="hex" id="aiHexBtn" aria-label="Asistanla konuş" title="Konuş (Ctrl+Boşluk)"><canvas id="aiHex" aria-hidden="true"></canvas></button>
-            <span class="ai-name" data-ai-name></span>
-            <span class="ai-status" id="aiStatus">Hazır</span>
-        </div>
-
-        <div class="con-opts" id="aiOpts">
-            <header class="con-head">
-                <span class="con-label">Seçenekler</span>
-                <button type="button" class="con-mini" data-settings title="Arayüz ayarları">◈ Ayarlar</button>
-                <button type="button" class="con-mini con-close" data-sheet-close aria-label="Kapat">✕</button>
-            </header>
-            <div class="page-chips" id="pageChips" role="group" aria-label="Sayfalar: tıklayınca ortaya gelir, sürükleyip bir ekrana bırakılabilir"></div>
-            <div class="ai-hints" id="aiHints">
-                <button type="button" class="chip" data-say="Durum raporu ver">Durum raporu</button>
-                <button type="button" class="chip" data-say="Raporu özetle">Raporu özetle</button>
-                <button type="button" class="chip" data-say="En önemli haberleri oku">Öne çıkanlar</button>
-                <button type="button" class="chip" data-say="Ne yapabilirsin?">Komutlar</button>
+    <section class="ai" id="ai" aria-labelledby="aiTitle" data-state="idle" hidden>
+        <header>
+            <h2 id="aiTitle" data-ai-name>Nova</h2>
+            <span id="aiStatus" role="status">Hazır</span>
+            <button type="button" data-sheet-close>Kapat</button>
+        </header>
+        <div id="aiLog" aria-live="polite"></div>
+        <p id="aiInterim"></p>
+        <div class="ai-hints" id="aiHints">
+            <button type="button" class="link-btn" data-say="Durum raporu ver">Durum raporu</button>
+            <button type="button" class="link-btn" data-say="Raporu özetle">Raporu özetle</button>
+            <button type="button" class="link-btn" data-say="En önemli haberleri oku">Öne çıkanlar</button>
+            <button type="button" class="link-btn" data-say="Ne yapabilirsin?">Komutlar</button>
             </div>
-        </div>
-
-        <button type="button" class="con-mbtn" id="conOptsBtn" aria-expanded="false" aria-controls="aiOpts"><span aria-hidden="true">☰</span> Seçenekler</button>
-        <button type="button" class="con-toggle" id="consoleToggle" aria-expanded="true" title="Konsolu daralt">▾</button>
+        <form id="aiForm" autocomplete="off">
+            <input class="input" id="aiInput" placeholder="Komut yazın..." aria-label="Asistana komut yazın">
+            <button type="button" id="aiMic" aria-pressed="false" title="Ctrl+Boşluk">Konuş</button>
+            <button type="submit">Gönder</button>
+        </form>
     </section>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
@@ -557,6 +537,6 @@
     <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js" integrity="sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y" crossorigin="anonymous" defer></script>
     <script src="../javascript/supabase-config.js?v=1"></script>
     <script type="module" src="admin.js?v=12"></script>
-    <script src="assistant.js?v=5" defer></script>
+    <script src="assistant.js?v=6" defer></script>
 </body>
 </html>

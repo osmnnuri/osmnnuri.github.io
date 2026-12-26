@@ -6,6 +6,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "5510"],
       "port": 5510
+    },
+    {
+      "name": "panel-ornek",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tests/panel-sunucu.mjs"],
+      "port": 5520
     }
   ]
 }

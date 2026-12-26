@@ -1,9 +1,9 @@
 // ONY Panel ses efektleri: tüm sesler Web Audio ile anında sentezlenir (dosya indirilmez).
-// Tek yerden çalınır: window.SFX.play("tap"). Ayarlardaki "Ses efektleri" kapalıysa sessiz kalır.
+// Tek yerden çalınır: window.SFX.play("tap"). Ayarlardaki "Ses efektleri" varsayılan olarak kapalıdır.
 // Tarayıcılar ilk dokunuştan önce ses çalmaya izin vermez; o ana kadarki sesler kuyruğa alınmadan atlanır.
 (() => {
     let ctx = null, master = null, noiseBuf = null;
-    const enabled = () => window.HUD?.settings?.sfx !== false;
+    const enabled = () => window.HUD?.settings?.sounds === true;
 
     function audio() {
         if (ctx) return ctx;
@@ -128,9 +128,9 @@
 
     // ===== Arayüzdeki tıklamalar (tek dinleyici) =====
     // data-sfx="ad" bir öğeye kendi sesini verir, data-sfx="none" susturur.
-    // Kendi sesini kendisi çalan öğeler (sayfa geçişi, Nova, konsol) burada atlanır.
+    // Kendi sesini kendisi çalan öğeler (Nova) burada atlanır.
     const CLICKABLE = 'button, a[href], [role="button"], [role="tab"], input[type="checkbox"], input[type="radio"], .chip';
-    const OWN_SOUND = '[data-overview], #consoleToggle, #aiHexBtn, #aiMic, #aiForm, #aiHints, .page-chip, .sliver';
+    const OWN_SOUND = '#aiMic, #aiForm, #aiHints';
 
     document.addEventListener("click", (event) => {
         const el = event.target.closest?.(CLICKABLE);
@@ -139,7 +139,7 @@
         if (own) return own === "none" ? undefined : play(own);
         if (el.closest(OWN_SOUND)) return;
         if (el.matches('input[type="checkbox"], input[type="radio"]')) {
-            return play(el.checked ? "toggleOn" : "toggleOff", el.name === "sfx" && el.checked); // sesi açarken onay sesi duyulsun
+            return play(el.checked ? "toggleOn" : "toggleOff", el.name === "sounds" && el.checked); // sesi açarken onay sesi duyulsun
         }
         if (el.matches("a[href]")) {
             const href = el.getAttribute("href");

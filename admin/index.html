@@ -2,42 +2,30 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#070b14">
+    <meta name="theme-color" content="#101315">
+    <script>try{var t=localStorage.getItem('ony-tema');document.documentElement.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch{document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.querySelector('meta[name="theme-color"]').content=document.documentElement.dataset.theme==='dark'?'#101315':'#ffffff';</script>
     <title>Yönetim Paneli | ONY</title>
-    <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=2">
-    <link rel="manifest" href="manifest.webmanifest?v=3">
-    <link rel="apple-touch-icon" href="icons/icon-192.png?v=2">
+    <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=3">
+    <link rel="manifest" href="manifest.webmanifest?v=4">
+    <link rel="apple-touch-icon" href="icons/icon-192.png?v=3">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="ONY Panel">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Exo+2:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="admin.css?v=5">
-    <link rel="stylesheet" href="hud.css?v=3">
-    <link rel="stylesheet" href="space.css?v=3">
-    <link rel="stylesheet" href="writer.css?v=1">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..600&display=swap">
+    <link rel="stylesheet" href="admin.css?v=8">
+    <link rel="stylesheet" href="writer.css?v=2">
     <script src="sync.js?v=1"></script>
-    <script src="hud.js?v=2"></script>
-    <script src="sfx.js?v=1"></script>
+    <script src="hud.js?v=4"></script>
+    <script src="sfx.js?v=3"></script>
 </head>
 <body>
-    <!-- ===== Açılış ekranı (hud.js kaldırır) ===== -->
-    <div class="boot" id="boot" aria-hidden="true">
-        <div class="boot-ring"></div>
-        <ul class="boot-lines">
-            <li>Çekirdek başlatılıyor</li>
-            <li>Arayüz katmanı yükleniyor</li>
-            <li>Güvenli bağlantı kuruluyor</li>
-            <li>Sistem hazır</li>
-        </ul>
-    </div>
-
-    <!-- ===== Giriş ===== -->
+    <div id="boot" aria-hidden="true"><svg class="ony" aria-hidden="true" viewBox="0 0 238 122"><circle cx="40" cy="40" r="30"/><path d="M108 80V40A30 30 0 0 1 168 40A30 30 0 0 0 228 40V0V82A30 30 0 0 1 198 112H188"/></svg></div>
     <section class="login" id="loginView" hidden>
         <form class="login-card" id="loginForm">
-            <span class="brand">ONY <em>Panel</em></span>
+            <svg class="ony" aria-hidden="true" viewBox="0 0 238 122"><circle cx="40" cy="40" r="30"/><path d="M108 80V40A30 30 0 0 1 168 40A30 30 0 0 0 228 40V0V82A30 30 0 0 1 198 112H188"/></svg>
             <h1>Yönetim paneline giriş</h1>
             <p class="muted">Yalnızca site sahibi giriş yapabilir.</p>
             <label>E-posta<input type="email" name="email" autocomplete="username" required></label>
@@ -47,7 +35,7 @@
             <p class="form-msg" id="loginMsg" role="alert"></p>
         </form>
         <form class="login-card" id="newPassForm" hidden>
-            <span class="brand">ONY <em>Panel</em></span>
+            <svg class="ony" aria-hidden="true" viewBox="0 0 238 122"><circle cx="40" cy="40" r="30"/><path d="M108 80V40A30 30 0 0 1 168 40A30 30 0 0 0 228 40V0V82A30 30 0 0 1 198 112H188"/></svg>
             <h1>Yeni şifre belirle</h1>
             <label>Yeni şifre<input type="password" name="password" autocomplete="new-password" minlength="10" required></label>
             <button type="submit" class="btn primary block">Şifreyi kaydet</button>
@@ -57,58 +45,31 @@
 
     <!-- ===== Uygulama ===== -->
     <div class="app" id="appView" hidden>
-        <!-- Vizör: kanatların arasında, ana ekranın üstünde asılı durum şeridi; alttaki Nova konsoluyla simetriktir -->
-        <header class="hud-bar visor">
-            <div class="visor-side visor-l">
-                <a class="brand" href="#haberler">ONY <em>Panel</em></a>
-                <div class="hud-id"><i class="hud-dot" id="hudDot"></i><span id="hudSector">Sektör 01</span><strong id="hudView">Haber Ağı</strong></div>
+        <aside class="sidebar">
+            <a class="logo" href="#haberler" aria-label="ONY Panel"><svg class="ony" aria-hidden="true" viewBox="0 0 238 122"><circle cx="40" cy="40" r="30"/><path d="M108 80V40A30 30 0 0 1 168 40A30 30 0 0 0 228 40V0V82A30 30 0 0 1 198 112H188"/></svg></a>
+            <nav class="side-nav" aria-label="Sayfalar">
+                <a href="#haberler" data-view="haberler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V20H3ZM6 8H18M6 12H11M6 16H11M15 12V16H18V12Z"/></svg><span>Haber Ağı</span><b id="newsBadge" hidden></b></a>
+                <a href="#projeler" data-view="projeler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6H9L11 8H22V20H2Z"/></svg><span>Projeler</span></a>
+                <a href="#blog" data-view="blog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16L17 3L21 7L8 20L3 21ZM14 6L18 10"/></svg><span>Blog</span></a>
+                <a href="#kaynaklar" data-view="kaynaklar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4H20V20H4ZM9 4V20M12 9H17M12 13H17"/></svg><span>Kaynaklar</span></a>
+                <a href="#bildirimler" data-view="bildirimler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17H20L18 14V10A6 6 0 0 0 6 10V14ZM10 20Q12 23 14 20"/></svg><span>Bildirimler</span></a>
+            </nav>
+            <button type="button" class="nova-btn" data-nova-open aria-expanded="false" aria-controls="ai"><span data-ai-ask>Nova'ya sor</span><span data-ai-name>Nova</span></button>
+            <button type="button" id="menuBtn" aria-expanded="false" aria-controls="sideFoot">Menü</button>
+            <div class="side-foot" id="sideFoot">
+                <span id="userEmail"></span>
+                <button type="button" id="hudSettingsBtn">Ayarlar</button>
+                <a href="/musteri-avi/" target="_blank" rel="noopener">Müşteri Avı</a>
+                <a href="../" target="_blank" rel="noopener">Siteyi aç</a>
+                <button type="button" id="logoutBtn">Çıkış yap</button>
             </div>
-            <div class="visor-core">
-                <time class="hud-clock" id="hudClock"></time>
-                <div class="ring-ticks" id="ringTicks" role="group" aria-label="Halkadaki sayfalar"></div>
-            </div>
-            <div class="visor-side visor-r">
-                <ul class="hud-readouts">
-                    <li><span>Okunmamış</span><b id="hudUnread">0</b></li>
-                    <li><span>Son tarama</span><b id="hudSync">—</b></li>
-                    <li><span>Bağlantı</span><b id="hudLink">Çevrimiçi</b></li>
-                </ul>
-                <a class="hud-btn" id="appSwitch" href="/musteri-avi/" target="_blank" rel="noopener" aria-label="Müşteri Avı uygulamasına geç" title="Müşteri Avı uygulamasına geç">⇄</a>
-                <button type="button" class="hud-btn" id="spaceBtn" data-overview aria-pressed="false" aria-label="Genel görünüm" title="Genel görünüm (Alt+G)">⧉</button>
-                <button type="button" class="hud-btn" id="hudSettingsBtn" aria-label="Arayüz ayarları" title="Arayüz ayarları">◈</button>
-                <button type="button" class="hud-btn" id="userMenuBtn" popovertarget="userMenu" aria-label="Hesap" title="Hesap">◍</button>
-            </div>
-            <div class="user-menu" id="userMenu" popover>
-                <span class="muted small" id="userEmail"></span>
-                <a href="../" target="_blank" rel="noopener" class="side-link">Siteyi aç &nearr;</a>
-                <button type="button" class="link-btn" id="logoutBtn">Çıkış yap</button>
-            </div>
-        </header>
-
-        <!-- Klavye için bölüm listesi: odaklanınca görünür. Pencere yönetimi ve asistan da bu bağlantılardaki .current sınıfını okur. -->
-        <nav class="side-nav" aria-label="Panel bölümleri">
-            <a href="#haberler" data-view="haberler"><span class="ico" aria-hidden="true">◉</span><span>Haber Ağı</span></a>
-            <a href="#projeler" data-view="projeler"><span class="ico" aria-hidden="true">▣</span><span>Projeler</span></a>
-            <a href="#blog" data-view="blog"><span class="ico" aria-hidden="true">✎</span><span>Blog</span></a>
-            <a href="#kaynaklar" data-view="kaynaklar"><span class="ico" aria-hidden="true">⚙</span><span>Kaynaklar</span></a>
-            <a href="#bildirimler" data-view="bildirimler"><span class="ico" aria-hidden="true">⚑</span><span>Bildirimler</span></a>
-        </nav>
-
-        <!-- Kokpit: beş bölüm bir halkada; ortadaki ekran admin.js'nin açtığı bölümdür, kanatlar halkadaki komşularıdır (space.js) -->
-        <main class="space" id="main">
-            <div class="ck-probe" id="ckProbe" aria-hidden="true"></div>
-            <!-- Haber ağı -->
-            <div class="win" data-win="haberler" role="region" aria-labelledby="winT-haberler">
-            <header class="win-bar">
-                <button type="button" class="win-title" id="winT-haberler"><span class="win-ico" aria-hidden="true">◉</span><span class="win-sector">S·01</span><span class="win-name">Haber Ağı</span><b class="badge" id="newsBadge" hidden></b></button>
-                <span class="win-state" aria-hidden="true"></span><span class="win-grip" aria-hidden="true"></span>
-            </header>
-            <div class="win-body">
+        </aside>
+        <main id="main">
             <section class="view" data-view="haberler" hidden>
                 <header class="view-head">
                     <div>
                         <h1>Haber Ağı</h1>
-                        <p class="muted">İlgi alanlarına göre puanlanmış haberler, ilanlar ve fırsatlar. Saatte bir kendiliğinden yenilenir.</p>
+                        <p id="newsStats" class="muted"></p>
                     </div>
                     <div class="head-actions">
                         <button type="button" class="btn" id="markAllRead">Tümünü okundu say</button>
@@ -116,12 +77,10 @@
                     </div>
                 </header>
 
-                <ul class="stat-row" id="newsStats"></ul>
-
-                <article class="card report-card" id="reportCard" hidden>
+                <article class="report" id="reportCard" hidden>
                     <div class="card-head">
                         <div>
-                            <p class="report-eyebrow">Günün haber raporu · <span id="reportMeta"></span></p>
+                            <p class="report-eyebrow">Günün raporu, <span id="reportMeta"></span> <span id="reportNew">Yeni</span></p>
                             <h2 id="reportTitle"></h2>
                         </div>
                         <select id="reportSelect" class="input" aria-label="Rapor tarihi"></select>
@@ -133,39 +92,31 @@
                     </details>
                 </article>
 
-                <div class="toolbar">
+                <div class="tools">
                     <div class="seg" role="group" aria-label="Tür" id="newsKinds">
                         <button type="button" data-kind="all" aria-pressed="true">Tümü</button>
                         <button type="button" data-kind="haber" aria-pressed="false">Haberler</button>
                         <button type="button" data-kind="ilan" aria-pressed="false">İlanlar</button>
                         <button type="button" data-kind="firsat" aria-pressed="false">Fırsatlar</button>
                         <button type="button" data-kind="events" aria-pressed="false">Etkinlikler</button>
-                        <button type="button" data-kind="saved" aria-pressed="false">★ Kaydedilenler</button>
+                        <button type="button" data-kind="saved" aria-pressed="false">Kaydedilenler</button>
                     </div>
+                    <input type="search" id="newsSearch" class="input" placeholder="Ara..." aria-label="Haberlerde ara">
+                </div>
+                <details id="newsFilter">
+                    <summary><span id="newsFilterLabel">Süzgeç</span></summary>
+                    <div class="chips" id="interestChips" role="group" aria-label="İlgi alanı filtresi"></div>
                     <div class="toolbar-right">
-                        <input type="search" id="newsSearch" class="input" placeholder="Ara..." aria-label="Haberlerde ara">
                         <select id="newsSort" class="input" aria-label="Sıralama">
                             <option value="rank">Önceliğe göre</option>
                             <option value="new">En yeni</option>
                         </select>
                         <label class="check"><input type="checkbox" id="newsRelevant" checked> Yalnızca ilgili</label>
                     </div>
-                </div>
-                <div class="chips" id="interestChips" role="group" aria-label="İlgi alanı filtresi"></div>
-
+                </details>
                 <div class="news-list" id="newsList" aria-live="polite"></div>
                 <button type="button" class="btn block" id="newsMore" hidden>Daha fazla göster</button>
             </section>
-            </div>
-            </div>
-
-            <!-- Projeler -->
-            <div class="win" data-win="projeler" role="region" aria-labelledby="winT-projeler">
-            <header class="win-bar">
-                <button type="button" class="win-title" id="winT-projeler"><span class="win-ico" aria-hidden="true">▣</span><span class="win-sector">S·02</span><span class="win-name">Projeler</span></button>
-                <span class="win-state" aria-hidden="true"></span><span class="win-grip" aria-hidden="true"></span>
-            </header>
-            <div class="win-body">
             <section class="view" data-view="projeler" hidden>
                 <div id="projectListPane">
                     <header class="view-head">
@@ -173,15 +124,15 @@
                             <h1>Projeler</h1>
                             <p class="muted">Portfolyodaki projeler. Sıralamayı oklarla değiştirin; "Öne çıkan" projeler üstteki büyük kartlarda görünür.</p>
                         </div>
-                        <div class="head-actions"><button type="button" class="btn primary" id="newProject">+ Yeni proje</button></div>
+                        <div class="head-actions"><button type="button" class="btn primary" id="newProject">Yeni proje</button></div>
                     </header>
-                    <div class="table-wrap"><table class="table" id="projectTable"></table></div>
+                    <div id="projectList"></div>
                 </div>
 
                 <div id="projectEditorPane" hidden>
                     <header class="view-head">
                         <div>
-                            <button type="button" class="link-btn" data-back="projeler">&larr; Projelere dön</button>
+                            <button type="button" class="link-btn" data-back="projeler">Projelere dön</button>
                             <h1 id="projectEditorTitle">Yeni proje</h1>
                         </div>
                         <div class="head-actions">
@@ -270,16 +221,6 @@
                     </div>
                 </div>
             </section>
-            </div>
-            </div>
-
-            <!-- Blog -->
-            <div class="win" data-win="blog" role="region" aria-labelledby="winT-blog">
-            <header class="win-bar">
-                <button type="button" class="win-title" id="winT-blog"><span class="win-ico" aria-hidden="true">✎</span><span class="win-sector">S·03</span><span class="win-name">Blog</span></button>
-                <span class="win-state" aria-hidden="true"></span><span class="win-grip" aria-hidden="true"></span>
-            </header>
-            <div class="win-body">
             <section class="view" data-view="blog" hidden>
                 <div id="postListPane">
                     <header class="view-head">
@@ -287,16 +228,16 @@
                             <h1>Blog</h1>
                             <p class="muted">Yazılar, raporlar ve notlar. Yazarak oluşturabilir ya da Markdown, Word, PDF dosyası yükleyebilirsiniz.</p>
                         </div>
-                        <div class="head-actions"><button type="button" class="btn primary" id="newPost">+ Yeni yazı</button></div>
+                        <div class="head-actions"><button type="button" class="btn primary" id="newPost">Yeni yazı</button></div>
                     </header>
                     <div class="post-backups" id="postBackups"></div>
-                    <div class="table-wrap"><table class="table" id="postTable"></table></div>
+                    <div id="postList"></div>
                 </div>
 
                 <div id="postEditorPane" hidden>
                     <header class="view-head">
                         <div>
-                            <button type="button" class="link-btn" data-back="blog">&larr; Yazılara dön</button>
+                            <button type="button" class="link-btn" data-back="blog">Yazılara dön</button>
                             <h1 id="postEditorTitle">Yeni yazı</h1>
                             <span class="status-pill" id="postStatus"></span>
                             <span class="muted small" id="postSaveState" aria-live="polite"></span>
@@ -383,16 +324,6 @@
                     </div>
                 </div>
             </section>
-            </div>
-            </div>
-
-            <!-- Kaynaklar & ilgi alanları -->
-            <div class="win" data-win="kaynaklar" role="region" aria-labelledby="winT-kaynaklar">
-            <header class="win-bar">
-                <button type="button" class="win-title" id="winT-kaynaklar"><span class="win-ico" aria-hidden="true">⚙</span><span class="win-sector">S·04</span><span class="win-name">Kaynaklar</span></button>
-                <span class="win-state" aria-hidden="true"></span><span class="win-grip" aria-hidden="true"></span>
-            </header>
-            <div class="win-body">
             <section class="view" data-view="kaynaklar" hidden>
                 <header class="view-head">
                     <div>
@@ -408,7 +339,7 @@
                             <p class="muted small">Başlıkta geçen anahtar kelime 3, özette geçen 1 puan; toplam ilgi alanının ağırlığıyla çarpılır. Değişiklikten sonra mevcut haberler yeniden puanlanır.</p>
                         </div>
                         <div class="btn-row">
-                            <button type="button" class="btn" id="addInterest">+ İlgi alanı</button>
+                            <button type="button" class="btn" id="addInterest">İlgi alanı ekle</button>
                             <button type="button" class="btn primary" id="saveInterests">Kaydet ve yeniden puanla</button>
                         </div>
                     </div>
@@ -432,20 +363,10 @@
                         </select>
                         <button type="submit" class="btn primary">Ekle ve test et</button>
                     </form>
-                    <div class="table-wrap"><table class="table" id="sourceTable"></table></div>
+                    <div id="sourceList"></div>
                 </div>
 
             </section>
-            </div>
-            </div>
-
-            <!-- Bildirimler -->
-            <div class="win" data-win="bildirimler" role="region" aria-labelledby="winT-bildirimler">
-            <header class="win-bar">
-                <button type="button" class="win-title" id="winT-bildirimler"><span class="win-ico" aria-hidden="true">⚑</span><span class="win-sector">S·05</span><span class="win-name">Bildirimler</span></button>
-                <span class="win-state" aria-hidden="true"></span><span class="win-grip" aria-hidden="true"></span>
-            </header>
-            <div class="win-body">
             <section class="view" data-view="bildirimler" hidden>
                 <header class="view-head">
                     <div>
@@ -508,7 +429,7 @@
 
                 <div class="card">
                     <h2>Kayıtlı cihazlar</h2>
-                    <div class="table-wrap"><table class="table" id="deviceTable"></table></div>
+                    <div id="deviceList"></div>
                 </div>
 
                 <div class="card">
@@ -516,25 +437,13 @@
                     <div class="log-list" id="notifyLog"></div>
                 </div>
             </section>
-            </div>
-            </div>
-
-            <!-- Mobilde kanatların yerini tutan kenar ışıkları: önceki / sonraki sayfa -->
-            <button type="button" class="sliver l" id="sliverPrev" aria-label="Önceki sayfa"></button>
-            <button type="button" class="sliver r" id="sliverNext" aria-label="Sonraki sayfa"></button>
-
-            <!-- Genel görünümde altta duran ipucu şeridi -->
-            <div class="space-hint" id="spaceHint" hidden>
-                <span><b>Genel görünüm</b><i class="hint-more"> · Bir sayfa seçin, sürükleyerek halkadaki yerini değiştirin · Esc ile dönün</i></span>
-                <button type="button" class="btn small" data-space-reset>Düzeni sıfırla</button>
-            </div>
         </main>
     </div>
 
     <!-- Blog yazma ekranı (writer.js) -->
     <div class="writer" id="writer" role="dialog" aria-label="Yazma ekranı" hidden>
         <header class="w-bar">
-            <button type="button" class="w-back" id="wBack">&larr; Yazılar</button>
+            <button type="button" class="w-back" id="wBack">Yazılar</button>
             <span class="w-state" id="wState" aria-live="polite"></span>
             <div class="seg" role="group" aria-label="Görünüm">
                 <button type="button" data-wtab="write" aria-pressed="true">Yaz</button>
@@ -582,88 +491,52 @@
             </header>
 
             <fieldset>
-                <legend>Renk</legend>
-                <div class="swatches" id="hudSwatches" role="group" aria-label="Hazır renkler"></div>
-                <label>Özel ton<input type="range" class="hue-range" name="hue" min="0" max="360" step="1"></label>
+                <legend>Tema</legend>
+                <label class="check"><input type="radio" name="theme" value="gunduz"> Gündüz</label>
+                <label class="check"><input type="radio" name="theme" value="gece"> Gece</label>
+                <label class="check"><input type="radio" name="theme" value="cihaz"> Cihaza uygun</label>
             </fieldset>
-
             <fieldset>
                 <legend>Asistan</legend>
-                <div class="row">
+                <div class="settings-row">
                     <label>Asistanın adı<input name="name" class="input" maxlength="24" autocomplete="off" required></label>
                     <label>Ses<select name="voice" class="input"></select></label>
                 </div>
                 <label>Konuşma hızı<input type="range" name="rate" min="0.7" max="1.5" step="0.05"></label>
                 <label class="check"><input type="checkbox" name="speak"> Yanıtları sesli oku</label>
-                <label class="check"><input type="checkbox" name="sfx"> Ses efektleri</label>
+                <label class="check"><input type="checkbox" name="sounds"> Ses efektleri</label>
                 <label class="check"><input type="checkbox" name="wake"> <span>"Hey <span data-ai-name></span>" deyince uyan</span></label>
                 <small class="muted" id="hudVoiceNote"></small>
             </fieldset>
 
-            <fieldset>
-                <legend>Hareket</legend>
-                <label class="check"><input type="checkbox" name="motion"> Animasyonlar açık</label>
-            </fieldset>
-
-            <fieldset>
-                <legend>Kokpit</legend>
-                <p class="muted small">Ekranlar arasında geçmek için sayfayı başlık çubuğundan ya da kanattan yana kaydırın (← / → tuşları da çalışır). Bir sayfayı başlığından basılı tutup başka bir ekrana bırakırsanız ikisi yer değiştirir. Düzen bu cihazda saklanır.</p>
-                <div class="btn-row"><button type="button" class="btn small" data-space-reset>Kokpit düzenini sıfırla</button></div>
-            </fieldset>
         </form>
     </dialog>
-
-    <!-- ===== Nova konsolu: kokpitin alt ortası. Sol: konuşma, orta: altıgen (konuş düğmesi), sağ: sayfalar ve seçenekler.
-         Konuşma assistant.js'de, sayfa seçici ve daraltma space.js'de. Mobilde alt çubuk olur, iki yan bölüm alttan açılan sayfalara dönüşür. ===== -->
-    <section class="ai console" id="ai" data-state="idle" aria-label="Asistan konsolu" hidden>
-        <div class="con-talk" id="aiTalk">
-            <header class="con-head">
-                <span class="con-label"><span data-ai-name></span> · Kontrol paneli</span>
-                <button type="button" class="con-mini" id="aiLogBtn" aria-expanded="false" aria-controls="aiLog" title="Konuşma kaydını büyüt">Kayıt ▴</button>
-                <button type="button" class="con-mini con-close" data-sheet-close aria-label="Kapat">✕</button>
-            </header>
-            <div class="ai-log" id="aiLog" aria-live="polite"></div>
-            <p class="ai-interim" id="aiInterim"></p>
-            <form class="ai-form" id="aiForm" autocomplete="off">
-                <input class="input" id="aiInput" placeholder="Komut yazın..." aria-label="Asistana komut yazın">
-                <button type="button" id="aiMic" aria-label="Sesle komut ver" aria-pressed="false" title="Sesle komut ver (Ctrl+Boşluk)">●</button>
-                <button type="submit" aria-label="Gönder">➤</button>
-            </form>
-        </div>
-
-        <div class="con-core">
-            <button type="button" class="hex" id="aiHexBtn" aria-label="Asistanla konuş" title="Konuş (Ctrl+Boşluk)"><canvas id="aiHex" aria-hidden="true"></canvas></button>
-            <span class="ai-name" data-ai-name></span>
-            <span class="ai-status" id="aiStatus">Hazır</span>
-        </div>
-
-        <div class="con-opts" id="aiOpts">
-            <header class="con-head">
-                <span class="con-label">Seçenekler</span>
-                <button type="button" class="con-mini" data-overview aria-pressed="false" title="Genel görünüm (Alt+G)">⧉ Genel</button>
-                <button type="button" class="con-mini" data-settings title="Arayüz ayarları">◈ Ayarlar</button>
-                <button type="button" class="con-mini con-close" data-sheet-close aria-label="Kapat">✕</button>
-            </header>
-            <div class="page-chips" id="pageChips" role="group" aria-label="Sayfalar: tıklayınca ortaya gelir, sürükleyip bir ekrana bırakılabilir"></div>
-            <div class="ai-hints" id="aiHints">
-                <button type="button" class="chip" data-say="Durum raporu ver">Durum raporu</button>
-                <button type="button" class="chip" data-say="Raporu özetle">Raporu özetle</button>
-                <button type="button" class="chip" data-say="En önemli haberleri oku">Öne çıkanlar</button>
-                <button type="button" class="chip" data-say="Ne yapabilirsin?">Komutlar</button>
+    <section class="ai" id="ai" aria-labelledby="aiTitle" data-state="idle" hidden>
+        <header>
+            <h2 id="aiTitle" data-ai-name>Nova</h2>
+            <span id="aiStatus" role="status">Hazır</span>
+            <button type="button" data-sheet-close>Kapat</button>
+        </header>
+        <div id="aiLog" aria-live="polite"></div>
+        <p id="aiInterim"></p>
+        <div class="ai-hints" id="aiHints">
+            <button type="button" class="link-btn" data-say="Durum raporu ver">Durum raporu</button>
+            <button type="button" class="link-btn" data-say="Raporu özetle">Raporu özetle</button>
+            <button type="button" class="link-btn" data-say="En önemli haberleri oku">Öne çıkanlar</button>
+            <button type="button" class="link-btn" data-say="Ne yapabilirsin?">Komutlar</button>
             </div>
-        </div>
-
-        <button type="button" class="con-mbtn" id="conPagesBtn" data-overview aria-pressed="false"><span aria-hidden="true">⧉</span> Sayfalar</button>
-        <button type="button" class="con-mbtn" id="conOptsBtn" aria-expanded="false" aria-controls="aiOpts"><span aria-hidden="true">☰</span> Seçenekler</button>
-        <button type="button" class="con-toggle" id="consoleToggle" aria-expanded="true" title="Konsolu daralt">▾</button>
+        <form id="aiForm" autocomplete="off">
+            <input class="input" id="aiInput" placeholder="Komut yazın..." aria-label="Asistana komut yazın">
+            <button type="button" id="aiMic" aria-pressed="false" title="Ctrl+Boşluk">Konuş</button>
+            <button type="submit">Gönder</button>
+        </form>
     </section>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js" integrity="sha384-+VfUPEb0PdtChMwmBcBmykRMDd+v6D/oFmB3rZM/puCMDYcIvF968OimRh4KQY9a" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js" integrity="sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y" crossorigin="anonymous" defer></script>
     <script src="../javascript/supabase-config.js?v=1"></script>
-    <script type="module" src="admin.js?v=10"></script>
-    <script src="space.js?v=4" defer></script>
-    <script src="assistant.js?v=5" defer></script>
+    <script type="module" src="admin.js?v=12"></script>
+    <script src="assistant.js?v=6" defer></script>
 </body>
 </html>

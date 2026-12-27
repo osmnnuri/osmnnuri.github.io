@@ -693,13 +693,13 @@ if (window.location.hash) {
 const termOutputs = {
     hakkimda: `<p><b>Osman Nuri Yaşar</b></p>
         <p>İnönü Üniversitesi Bilgisayar Mühendisliği öğrencisi.</p>
-        <p><span class="key">uzmanlık</span> Mobil uygulama geliştirme</p>
+        <p><span class="key">ana alan</span> Flutter ile mobil uygulama geliştirme</p>
         <p><span class="key">alanlar</span> Web · Siber güvenlik</p>
-        <p><span class="key">hedef</span> Çok yönlü bir geliştirici olmak</p>`,
-    yetenekler: `<p><span class="key">diller</span> Kotlin, Java, Dart, Python, C, JavaScript</p>
-        <p><span class="key">mobil</span> Jetpack Compose, Flutter, React Native, Room</p>
+        <p><span class="key">hedef</span> Flutter geliştirici stajı</p>`,
+    yetenekler: `<p><span class="key">diller</span> Dart, Kotlin, Java, JavaScript, Python, C</p>
+        <p><span class="key">mobil</span> Flutter, Provider, Jetpack Compose, Room</p>
         <p><span class="key">web</span> HTML &amp; CSS, Responsive Tasarım, SEO</p>
-        <p><span class="key">servis</span> Firebase, Firestore, REST API</p>
+        <p><span class="key">servis</span> Firebase, Firestore, Supabase, REST API</p>
         <p><span class="key">araçlar</span> Android Studio, VS Code, IntelliJ IDEA</p>`,
     projeler: `<p>Öne çıkan projeler (açmak için tıklayın):</p>
         <p><button type="button" onclick="openProject('KampusIkizi')">→ Kampüs İkizi</button> <span class="dim">Flutter · Dart</span></p>
@@ -809,9 +809,6 @@ async function loadProjects() {
 
     window.telefon?.kur(rows);
     applyFilter(); // Seçili filtreyi koru
-
-    const count = document.getElementById("projectCount");
-    if (count) count.textContent = rows.length;
 
     termOutputs.projeler = `<p>Öne çıkan projeler (açmak için tıklayın):</p>
         ${rows.filter(p => p.featured).map(p => `<p><button type="button" onclick="openProject('${p.id}')">→ ${esc(p.title)}</button> <span class="dim">${esc((p.tags || []).slice(0, 2).join(" · "))}</span></p>`).join("")}

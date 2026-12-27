@@ -38,7 +38,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .navbar{position:sticky;top:0;z-index:9;background:var(--z)}
 .navbar .wrap{display:flex;align-items:center;gap:28px;height:var(--ust)}
 .navbar ul{display:flex;gap:28px;margin-left:auto;font-size:16px}
-.navbar li a{display:grid;align-content:center;min-height:44px;text-decoration:none}
+.navbar li a{display:grid;align-content:center;min-height:44px;text-decoration:none;white-space:nowrap}
 .navbar li a:hover,.navbar .current{text-decoration:underline;text-underline-offset:7px}
 .logo{display:grid;align-content:center;min-height:44px;flex:none}
 .logo .ony{width:64px;margin-top:7px}
@@ -358,7 +358,7 @@ footer span{margin-right:auto;color:var(--g)}
 }
 @media(max-width:820px) and (max-height:800px){.taraf{--b:65svh}}
 @media(max-width:820px) and (max-height:700px){.taraf{--b:61svh}.saat{margin:7% 0 6%}.soz{bottom:calc(100% + 5px);padding:4px 8px;line-height:1.22}}
-@media(max-width:374px){.gecis{gap:8px;padding-inline:12px;font-size:14.5px;letter-spacing:-.01em}}
+@media(max-width:374px){.navbar .wrap{gap:10px}.navbar ul{gap:11px;font-size:14.5px}.logo .ony{width:48px}.gecis{gap:8px;padding-inline:12px;font-size:14.5px;letter-spacing:-.01em}}
 @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     *,*::before,*::after{transition:none!important;animation:none!important}

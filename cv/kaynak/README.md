@@ -17,8 +17,8 @@ düğmeleri de aynı HTML dosyalarını web görünümü olarak açar; `cv.css` 
 3. "Diğer ayarlar"da **Arka plan grafikleri** açık, **Üstbilgi ve altbilgi** kapalı olsun.
 4. Aynı adla `cv/` klasörüne kaydet.
 
-Sayfa üstündeki küçük başlık ve sağ alttaki sayfa numarası HTML içindeki `@page`
-kurallarından gelir; Chrome'un kendi üstbilgi/altbilgisini kapalı tutman yeterli.
+Özgeçmiş tek A4 sayfadır; yazdırma ölçüleri `cv.css` içindeki `@media print` kurallarındadır.
+İçerik eklersen PDF'in tek sayfada kaldığını kontrol et.
 Komut satırından da üretilebilir:
 
 ```bash

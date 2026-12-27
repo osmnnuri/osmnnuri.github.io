@@ -27,7 +27,7 @@
     <script>try{var t=localStorage.getItem('ony-tema');document.documentElement.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch{document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.querySelector('meta[name="theme-color"]').content=document.documentElement.dataset.theme==='dark'?'#101315':'#ffffff';</script>
     <!-- Açılış animasyonu: site içinden dönüşte, geri tuşunda, #bölüm bağlantısında ve azaltılmış harekette oynamaz -->
     <script>if(!location.hash&&!document.referrer.startsWith(location.origin+'/')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&(performance.getEntriesByType('navigation')[0]||{}).type!=='back_forward')document.documentElement.dataset.acilis='';</script>
-    <link rel="stylesheet" href="style.css?v=23">
+    <link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
     <div class="acilis" aria-hidden="true"><div class="arka"><div class="mercek"><i></i><i></i><i></i></div><svg class="ony yaz" aria-hidden="true" viewBox="0 0 238 122"><circle cx="40" cy="40" r="30" pathLength="1" transform="rotate(-60 40 40)"/><path pathLength="1" d="M108 80V40A30 30 0 0 1 168 40A30 30 0 0 0 228 40V0V82A30 30 0 0 1 198 112H188"/></svg></div></div>

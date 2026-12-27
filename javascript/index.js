@@ -708,7 +708,7 @@ const termOutputs = {
         <p><button type="button" onclick="openProject('AetherWorld')">→ Aether World</button> <span class="dim">Flutter · Oyun</span></p>
         <p><button type="button" onclick="openProject('DevTrack')">→ DevTrack</button> <span class="dim">Kotlin · Compose</span></p>
         <p><button type="button" onclick="openProject('Yasarlar24')">→ Yaşarlar 24</button> <span class="dim">Web</span></p>
-        <p><a href="#projects">15 projenin tümü telefonda ↑</a></p>`,
+        <p><a href="#others">Diğer projeler ↑</a></p>`,
     guvenlik: `<p><span class="key">çalışma</span> Uygulama güvenliği</p>
         <p><span class="key">çalışma</span> Bilgisayar ağları / iletişimi</p>
         <p><span class="key">görev</span> Siber Güvenlik Topluluğu Ar-Ge Başkanı</p>
@@ -812,7 +812,7 @@ async function loadProjects() {
 
     termOutputs.projeler = `<p>Öne çıkan projeler (açmak için tıklayın):</p>
         ${rows.filter(p => p.featured).map(p => `<p><button type="button" onclick="openProject('${p.id}')">→ ${esc(p.title)}</button> <span class="dim">${esc((p.tags || []).slice(0, 2).join(" · "))}</span></p>`).join("")}
-        <p><a href="#projects">${rows.length} projenin tümü telefonda ↑</a></p>`;
+        <p><a href="#others">Diğer projeler ↑</a></p>`;
 }
 
 const POST_KINDS = { yazi: "Yazı", rapor: "Rapor", not: "Not" };

@@ -1,4 +1,4 @@
-/* Ana sayfadaki telefon: arka yüzündeki logoyla açılır, döner; projeler ana ekranında birer uygulamadır.
+/* Ana sayfadaki telefon: arka yüzündeki logoyla açılır, döner; öne çıkan projeler ana ekranında birer uygulamadır.
    Projeler yönetim panelinden gelir (index.js -> telefon.kur). Veritabanına ulaşılamazsa aşağıdaki YEDEK kullanılır. */
 (() => {
 const $ = (s, k = document) => k.querySelector(s), $$ = (s, k = document) => [...k.querySelectorAll(s)];
@@ -169,8 +169,9 @@ const soyle = n => {
 ryu.onclick = () => soyle(sozNo + 1);
 
 /* ---- Uygulamalar ---- */
-let gelen = null;
-const sonrakisi = p => H[(H.findIndex(x => x.id === p.id) + 1) % H.length];
+let gelen = null, vitrin = [];
+// Öne çıkandan öne çıkana, alttaki listeden açılandan yine o listedekine geçilir
+const sonrakisi = p => { const g = H.filter(x => vitrin.includes(x) === vitrin.includes(p)); return g[(g.indexOf(p) + 1) % g.length]; };
 // Detay yazısı boş bırakılmış projede "Detayları gör" gösterilmez
 const detayVar = p => { const b = belge(p).body; $$('h2,h3,h4', b).forEach(h => h.remove()); return !!(b.textContent.trim() || $('img', b) || projectLinks[p.id]); };
 const doldur = p => {
@@ -205,6 +206,8 @@ const ac = (id, dugme) => {
     gelen = dugme; acik = p; bekleyen = null; sus();
     // Ön yüz görünüyorsa uygulama simgesinden büyür; arka yüz görünüyorsa telefon, uygulama açık olarak döner
     uyg.classList.toggle('hemen', !onde);
+    // Telefonda simgesi olmayan proje ortadan büyür
+    ['--x', '--yy'].forEach(k => uyg.style.removeProperty(k));
     if (onde && s) {
         const b = s.getBoundingClientRect(), e = ek.getBoundingClientRect();
         uyg.style.setProperty('--x', (b.left + b.width / 2 - e.left) / e.width * 100 + '%'); uyg.style.setProperty('--yy', (b.top + b.height / 2 - e.top) / e.height * 100 + '%'); uyg.offsetWidth;
@@ -228,7 +231,7 @@ document.addEventListener('click', e => { const d = e.target.closest('[data-k]')
 ['pointerover', 'pointerleave'].forEach(t => liste.addEventListener(t, e => { const k = t === 'pointerover' && e.target.closest('[data-k]')?.dataset.k; $$('.sim', izgara).forEach(s => s.classList.toggle('isaret', s.dataset.k === k)); }));
 new IntersectionObserver(([g]) => sahne.classList.toggle('disarda', !g.isIntersecting), { rootMargin: '0px 0px -45% 0px' }).observe(sahne);
 
-/* ---- Projeleri yerleştir: öne çıkanlar soldaki listede, hepsi telefonda, kalanlar alttaki listede ---- */
+/* ---- Projeleri yerleştir: öne çıkanlar soldaki listede ve telefonda, kalanlar alttaki listede ---- */
 // Görseldeki baskın renk tonu; üstündeki beyaz çizim okunsun diye hep koyu döner
 const renkBul = p => {
     const img = new Image(); img.crossOrigin = 'anonymous';
@@ -254,10 +257,10 @@ const yerlestir = (el, html) => { const t = document.createElement('template'); 
 const kur = satirlar => {
     H = [...satirlar.filter(p => p.featured), ...satirlar.filter(p => !p.featured)].map(uygulama);
     if (acik) acik = H.find(p => p.id === acik.id) || acik;
-    const onde = H.filter(p => p.one).slice(0, 6);
-    yerlestir(izgara, cek(H.slice(0, 16), p => `<button type="button" class="sim" data-k="${esc(p.id)}" aria-label="${esc(p.ad)} uygulamasını aç">${ikon(p)}<i>${esc(p.kisa)}</i></button>`));
-    yerlestir(liste, cek(onde, p => `<li><button type="button" data-k="${esc(p.id)}">${ikon(p)}<b>${esc(p.kisa)}</b><span>${esc(p.tur)}</span></button></li>`));
-    yerlestir(alt, cek(H.filter(p => !onde.includes(p)), p => `<button type="button" class="satir" data-k="${esc(p.id)}" data-type="${esc(p.cins)}"><b>${esc(p.ad)}</b><span>${esc(p.ozet)}</span><span>${esc(p.yil)}</span></button>`));
+    vitrin = H.filter(p => p.one).slice(0, 6);
+    yerlestir(izgara, cek(vitrin, p => `<button type="button" class="sim" data-k="${esc(p.id)}" aria-label="${esc(p.ad)} uygulamasını aç">${ikon(p)}<i>${esc(p.kisa)}</i></button>`));
+    yerlestir(liste, cek(vitrin, p => `<li><button type="button" data-k="${esc(p.id)}">${ikon(p)}<b>${esc(p.kisa)}</b><span>${esc(p.tur)}</span></button></li>`));
+    yerlestir(alt, cek(H.filter(p => !vitrin.includes(p)), p => `<button type="button" class="satir" data-k="${esc(p.id)}" data-type="${esc(p.cins)}"><b>${esc(p.ad)}</b><span>${esc(p.ozet)}</span><span>${esc(p.yil)}</span></button>`));
     H.filter(p => !BILINEN[p.id] && !bulunan[p.id] && p.kapak.length).forEach(renkBul);
 };
 kur(YEDEK);

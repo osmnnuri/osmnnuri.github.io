@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..600&display=swap">
-    <link rel="stylesheet" href="admin.css?v=8">
+    <link rel="stylesheet" href="admin.css?v=9">
     <link rel="stylesheet" href="writer.css?v=2">
     <script src="sync.js?v=1"></script>
     <script src="hud.js?v=4"></script>
@@ -122,7 +122,7 @@
                     <header class="view-head">
                         <div>
                             <h1>Projeler</h1>
-                            <p class="muted">Portfolyodaki projeler. Sıralamayı oklarla değiştirin; "Öne çıkan" projeler üstteki büyük kartlarda görünür.</p>
+                            <p class="muted">Portfolyodaki projeler. Sıralamayı oklarla değiştirin; "Öne çıkan" projelerin ilk altısı sitenin ilk ekranındaki listede görünür.</p>
                         </div>
                         <div class="head-actions"><button type="button" class="btn primary" id="newProject">Yeni proje</button></div>
                     </header>
@@ -146,10 +146,10 @@
                             <div class="card">
                                 <h2>Temel bilgiler</h2>
                                 <div class="row">
-                                    <label>Kart başlığı<input name="title" class="input" required></label>
+                                    <label>Proje adı<input name="title" class="input" required></label>
                                     <label>Kimlik (adres)<input name="id" class="input" pattern="[A-Za-z0-9_\-]+" required><small>Sonradan değiştirilemez. Örn. FinansDefteri</small></label>
                                 </div>
-                                <label>Detay penceresi başlığı<input name="modal_title" class="input" placeholder="Boş bırakılırsa kart başlığı kullanılır"></label>
+                                <label>Detay penceresi başlığı<input name="modal_title" class="input" placeholder="Boş bırakılırsa proje adı kullanılır"></label>
                                 <div class="row three">
                                     <label>Yıl<input name="year" class="input" placeholder="2026"></label>
                                     <label>Tür etiketi<input name="type_label" class="input" placeholder="Mobil Uygulama · PWA"></label>
@@ -163,7 +163,7 @@
                                     </label>
                                 </div>
                                 <label>Kısa açıklama<textarea name="summary" class="input" rows="2"></textarea></label>
-                                <label>Öne çıkan maddeler <small>(her satıra bir madde; yalnızca öne çıkan kartta görünür)</small><textarea name="highlights" class="input" rows="3"></textarea></label>
+                                <label>Öne çıkan maddeler <small>(her satıra bir madde; proje açılınca açıklamanın altında görünür)</small><textarea name="highlights" class="input" rows="3"></textarea></label>
                                 <label>Etiketler <small>(virgülle ayırın)</small><input name="tags" class="input" placeholder="Flutter, Dart, Firebase"></label>
                                 <div class="row">
                                     <label class="check"><input type="checkbox" name="featured"> Öne çıkan proje</label>
@@ -185,7 +185,7 @@
                                     <label class="btn file-btn">Görsel yükle<input type="file" accept="image/*" multiple id="coverUpload" hidden></label>
                                     <button type="button" class="btn" id="coverAddUrl">Adresle ekle</button>
                                 </div>
-                                <small class="muted">Öne çıkan kartta ilk 3, diğer kartlarda ilk görsel gösterilir.</small>
+                                <small class="muted">Telefonda en çok 3 görsel gösterilir: önce bunlar, yer kalırsa detay içeriğindekiler. Kare düzende yalnızca ilki gösterilir.</small>
                             </div>
 
                             <div class="card">
@@ -213,10 +213,10 @@
 
                         <div class="preview-pane">
                             <div class="seg small" role="group" aria-label="Önizleme" id="projectPreviewMode">
-                                <button type="button" data-mode="card" aria-pressed="true">Kart</button>
+                                <button type="button" data-mode="phone" aria-pressed="true">Telefon</button>
                                 <button type="button" data-mode="detail" aria-pressed="false">Detay</button>
                             </div>
-                            <iframe class="preview-frame" id="projectPreview" title="Proje önizlemesi" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+                            <iframe class="preview-frame" id="projectPreview" title="Proje önizlemesi" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
                         </div>
                     </div>
                 </div>
@@ -536,7 +536,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js" integrity="sha384-+VfUPEb0PdtChMwmBcBmykRMDd+v6D/oFmB3rZM/puCMDYcIvF968OimRh4KQY9a" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js" integrity="sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y" crossorigin="anonymous" defer></script>
     <script src="../javascript/supabase-config.js?v=1"></script>
-    <script type="module" src="admin.js?v=12"></script>
+    <script type="module" src="admin.js?v=13"></script>
     <script src="assistant.js?v=6" defer></script>
 </body>
 </html>

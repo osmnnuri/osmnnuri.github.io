@@ -7,6 +7,7 @@ import {
     esc, timeAgo, safeUrl, KIND_LABELS, statusLine, filterLabel, statusQueue,
     newsRowHtml, eventRowHtml, projectRowHtml, postRowHtml
 } from "./view-core.js?v=1";
+import { createSitePreview } from "./site-preview.js?v=1";
 
 const initialHash = location.hash; // davet / şifre sıfırlama bağlantıları istemci başlamadan okunur
 const { url: SB_URL, key: SB_KEY } = window.SUPABASE_CONFIG;
@@ -88,11 +89,11 @@ function debounce(fn, ms = 250) {
 }
 
 // Site stilleriyle önizleme belgesi; görece görsel yolları site köküne göre çözülür
-function previewDoc(body, extraCss = "") {
+function previewDoc(body) {
     return `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><base href="${SITE_ROOT}" target="_blank">
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..600&display=swap">
         <link rel="stylesheet" href="style.css">
-        <style>body::before{display:none}body{padding:20px}.reveal{opacity:1;transform:none}${extraCss}</style>
+        <style>body{padding:20px}</style>
         </head><body>${body}</body></html>`;
 }
 
@@ -520,32 +521,7 @@ async function newsToDraft(item) {
 let projects = [];
 let editingProject = null; // null: yeni
 let covers = [];
-let previewMode = "card";
-
-function featureCardHtml(p) {
-    const imgs = (p.cover_images || []).slice(0, p.cover_kind === "landscape" ? 1 : 3)
-        .map(i => `<img src="${esc(i.src)}" alt="${esc(i.alt || "")}">`).join("");
-    const highlights = (p.highlights || []).length ? `<ul>${p.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : "";
-    return `<article class="feature project-card">
-        <div class="feature-media${p.cover_kind === "landscape" ? " web" : ""}">${imgs}</div>
-        <div class="feature-body">
-            <div class="meta"><span class="year">${esc(p.year)}</span><span class="type">${esc(p.type_label)}</span></div>
-            <h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p>${highlights}
-            <div class="tags">${(p.tags || []).map(t => `<span>${esc(t)}</span>`).join("")}</div>
-            <span class="more">Detayları gör &rarr;</span>
-        </div></article>`;
-}
-
-function gridCardHtml(p) {
-    const img = (p.cover_images || [])[0];
-    return `<div class="project-grid" style="max-width:300px"><article class="p-card project-card">
-        <div class="p-cover${p.cover_kind === "landscape" ? "" : ` ${p.cover_kind}`}">${img ? `<img src="${esc(img.src)}" alt="">` : ""}</div>
-        <div class="p-body">
-            <div class="meta"><span class="year">${esc(p.year)}</span><span class="type">${esc(p.type_label)}</span></div>
-            <h4>${esc(p.title)}</h4><p>${esc(p.summary)}</p>
-            <div class="tags">${(p.tags || []).map(t => `<span>${esc(t)}</span>`).join("")}</div>
-        </div></article></div>`;
-}
+let previewMode = "phone";
 
 async function openProjectList() {
     $("#projectListPane").hidden = false;
@@ -744,21 +720,24 @@ $("#contentUpload").addEventListener("change", async (event) => {
     } catch (error) { fail(error, "Yükleme başarısız"); }
 });
 
+const showOnSite = createSitePreview($("#projectPreview"), SITE_ROOT);
+
+// Sitedeki sırasıyla, yayındaki projeler arasında; gizli ya da yeni proje de yalnız burada görünür
 function updateProjectPreview() {
+    if ($("#projectEditorPane").hidden) return;
     const p = readProjectForm();
-    const body = previewMode === "card"
-        ? (p.featured ? featureCardHtml(p) : gridCardHtml(p))
-        : `<div class="modal-content" style="transform:none;max-height:none;margin:0"><div id="modal-body">
-                <h2>${esc(p.modal_title || p.title)}</h2>${p.content_html}
-                ${p.live_url || p.repo_url ? `<div class="modal-links">${p.live_url ? `<a class="btn primary" href="${esc(p.live_url)}">${esc(p.live_label || "Canlı siteyi aç")} &nearr;</a>` : ""}${p.repo_url ? `<a class="btn" href="${esc(p.repo_url)}"><img src="görseller/icons/icons8-github-50.png" alt="">GitHub'da incele</a>` : ""}</div>` : ""}
-            </div></div>`;
-    $("#projectPreview").srcdoc = previewDoc(body, ".feature{max-width:none}");
+    p.id ||= "yeni-proje";
+    const known = projects.some(x => x.id === p.id);
+    const rows = (known ? projects.map(x => x.id === p.id ? p : x) : [...projects, p]).filter(x => x.published || x === p);
+    showOnSite({ rows, id: p.id, detail: previewMode === "detail", theme: document.documentElement.dataset.theme })
+        .catch(error => fail(error, "Önizleme açılamadı"));
 }
 
 const updateProjectPreviewSoon = debounce(updateProjectPreview, 300);
 
 $("#projectForm").addEventListener("input", () => { dirty = true; updateProjectPreviewSoon(); });
 $("#projectForm").addEventListener("change", () => updateProjectPreviewSoon());
+new MutationObserver(updateProjectPreview).observe(document.documentElement, { attributeFilter: ["data-theme"] });
 
 $("#projectPreviewMode").addEventListener("click", (event) => {
     const btn = event.target.closest("button");
